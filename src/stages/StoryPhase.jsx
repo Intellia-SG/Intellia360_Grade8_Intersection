@@ -2,184 +2,279 @@ import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { RoboMascot } from '../components/Mascot.jsx';
 import { IntersectionDiagram } from '../components/IntersectionDiagram.jsx';
-import { StorySceneVisual } from '../components/StorySceneVisual.jsx';
-import { FeedbackBanner } from '../components/ui/CommonUI.jsx';
+import { MuseumSceneArt, TreasureIcon } from '../components/MuseumVisuals.jsx';
+import { FeedbackBanner, HintPanel } from '../components/ui/CommonUI.jsx';
 import { narrate, stopNarration } from '../utils/audio.js';
 import { getStoryNarration, simulateSuccessNarration } from '../utils/narration.js';
 
-const SCENES = [
+const CHAPTERS = [
   {
     id: 1,
-    tag: "Scene 1 · Festival Entrance",
-    title: "Welcome to the School Festival!",
-    body: "Welcome, Festival Detective! Our Annual School Fest has three popular clubs — Dance, Music, and Art. Coordinator Meera needs your help: some students signed up for more than one club, and we must avoid scheduling clashes!",
-    quote: "✨ \"Can you help us find students who belong to more than one club?\" ✨",
-    mascotLine: "Hi Detective! Ready to uncover the common team with Set Intersection?",
-    cta: "🚀 Start Mission!"
+    tag: "Chapter 1 · Entrance",
+    title: "The Mysterious Museum",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"Welcome, Leo! Something strange has happened in our museum. Our magical sorting machine has stopped working!\"" },
+      { speaker: "Leo", text: "\"Don't worry! I will help you solve the mystery.\"" },
+      { speaker: "Prof. Mira", text: "\"To repair the machine, you must discover which objects belong to two different groups at the same time.\"" }
+    ],
+    roboLine: "You are our Treasure Detective! Click Start Adventure to power up the first scanner.",
+    cta: "🚀 Start Adventure!"
   },
   {
     id: 2,
-    tag: "Scene 2 · Activity Stalls",
-    title: "Meet the Three Activity Clubs",
-    body: "Here are the three festival clubs: Dance Club (Set A), Music Club (Set B), and Art Club (Set C). Tap any club card on the left to inspect its members — notice any familiar names appearing in more than one list?",
-    quote: "✨ \"Priya, Aman, and Sneha appear on multiple club rosters!\" ✨",
-    mascotLine: "Tap a club stall on the left to spotlight its students!",
-    cta: "Discover Intersection →"
+    tag: "Chapter 2 · Set A",
+    title: "The Red Scanner — Discover Set A",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"First, let's switch on the Red Scanner! A set is a well-defined collection of distinct objects.\"" }
+    ],
+    roboLine: "Click all 4 RED objects to collect Set A = {apple, ball, car, flower}!",
+    cta: "Next: Shape Scanner →"
   },
   {
     id: 3,
-    tag: "Scene 3 · Discover A ∩ B",
-    title: "Two Circles Meet at A ∩ B",
-    body: "The intersection of two sets contains all the elements that are common to both sets. For Dance A = {Riya, Aman, Priya, Rahul} and Music B = {Aman, Priya, Sneha, Karan}, only Aman and Priya appear in BOTH lists — so A ∩ B = {Aman, Priya}!",
-    quote: "✨ \"A ∩ B = {Aman, Priya} — elements shared by BOTH Set A and Set B!\" ✨",
-    mascotLine: "Click 'Show Intersection (A ∩ B)' to animate the overlapping region!",
-    cta: "Next: Three-Club Mystery →"
+    tag: "Chapter 3 · Set B",
+    title: "The Shape Scanner — Discover Set B",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"Awesome! Now I'm activating the Shape Scanner to group every ROUND treasure into Set B.\"" }
+    ],
+    roboLine: "Select all 4 ROUND objects to form Set B = {ball, orange, clock, apple}!",
+    cta: "Next: Secret Overlap →"
   },
   {
     id: 4,
-    tag: "Scene 4 · Three-Club Mystery",
-    title: "Three Overlapping Clubs (A ∩ B ∩ C)",
-    body: "Now add Art Club C = {Priya, Sneha, Kabir, Diya}! With three overlapping circles, some students join only one club, some share two clubs (Aman in A ∩ B, Sneha in B ∩ C), and Priya joins ALL THREE: A ∩ B ∩ C = {Priya}!",
-    quote: "✨ \"Center intersection A ∩ B ∩ C = {Priya} belongs to Dance, Music, AND Art!\" ✨",
-    mascotLine: "Use the filter buttons to spotlight 1-club, 2-club, or all-3-club regions!",
-    cta: "Start Detective Mission →"
+    tag: "Chapter 4 · A ∩ B",
+    title: "The Secret Overlap — Intersection!",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"Leo, can you find objects that are BOTH red and round?\"" },
+      { speaker: "Leo", text: "\"Let's compare the two groups! The intersection of two sets is the set of elements common to both sets.\"" }
+    ],
+    roboLine: "Click 'Activate Intersection (A ∩ B)' to watch Apple & Ball glide into the overlap!",
+    cta: "Next: Union vs Intersection →"
   },
   {
     id: 5,
-    tag: "Scene 5 · Detective Mission",
-    title: "Interactive Detective Mission",
-    body: "Solve 4 quick festival detective tasks: drag students into Venn regions, pick common elements, read a Venn diagram, and solve a three-club challenge!",
-    quote: "✨ \"Test your skills across all 4 Detective Tasks!\" ✨",
-    mascotLine: "Complete all 4 tasks to earn your Festival Detective badge!",
-    cta: "Finish Festival →"
+    tag: "Chapter 5 · Compare",
+    title: "Union (∪) vs Intersection (∩)",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"Careful, Detective! Intersection (A ∩ B) takes ONLY objects in BOTH sets. Union (A ∪ B) takes objects in EITHER set or both!\"" }
+    ],
+    roboLine: "Toggle between Intersection (A ∩ B) and Union (A ∪ B) to see the difference clearly!",
+    cta: "Next: Three Scanners →"
   },
   {
     id: 6,
-    tag: "Scene 6 · Festival Completed",
-    title: "Festival Completed — Great Work!",
-    body: "Hooray! Thanks to your detective skills, Coordinator Meera scheduled Dance, Music, and Art without a single student clash. Every common team member has been found accurately!",
-    quote: "✨ \"You mastered A ∩ B and A ∩ B ∩ C across the Great School Fest!\" ✨",
-    mascotLine: "Ready to explore more challenges in the Interactive Venn Lab?",
+    tag: "Chapter 6 · A ∩ B ∩ C",
+    title: "The Three-Circle Mystery",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"Three scanners at once! Red (A), Round (B), and Small (C). Which treasure satisfies ALL three scanners?\"" }
+    ],
+    roboLine: "A ∩ B ∩ C holds elements common to all three sets — spot the center gem!",
+    cta: "Next: Empty Set →"
+  },
+  {
+    id: 7,
+    tag: "Chapter 7 · Disjoint ∅",
+    title: "The Empty Intersection Mystery",
+    dialogue: [
+      { speaker: "Leo", text: "\"Look at Odd Gems A = {1, 3, 5} and Even Gems B = {2, 4, 6}. Can any number be in BOTH sets?\"" }
+    ],
+    roboLine: "Zero overlap means Disjoint Sets: A ∩ B = ∅ (the empty set)!",
+    cta: "Enter Challenge Room →"
+  },
+  {
+    id: 8,
+    tag: "Chapter 8 · Challenge Room",
+    title: "Intersection Challenge Room",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"Solve all 5 treasure puzzles inside the Chamber to power up the sorting machine again!\"" }
+    ],
+    roboLine: "Ask me for a Hint anytime if you get stuck in the Challenge Room!",
+    cta: "Open Final Treasure →"
+  },
+  {
+    id: 9,
+    tag: "Chapter 9 · Finale",
+    title: "The Final Treasure Restored!",
+    dialogue: [
+      { speaker: "Prof. Mira", text: "\"You did it, Leo! The sorting machine is humming again — intersection means finding common elements between sets!\"" }
+    ],
+    roboLine: "Congratulations! You earned the Museum Treasure Detective badge!",
     cta: "Enter Interactive Venn Lab →"
   }
 ];
 
-const SCENE3_STUDENTS = [
-  { name: 'Riya', inA: true, inB: false, x: 74, y: 84 },
-  { name: 'Rahul', inA: true, inB: false, x: 74, y: 120 },
-  { name: 'Aman', inA: true, inB: true, x: 140, y: 86 },
-  { name: 'Priya', inA: true, inB: true, x: 140, y: 118 },
-  { name: 'Sneha', inA: false, inB: true, x: 206, y: 84 },
-  { name: 'Karan', inA: false, inB: true, x: 206, y: 120 }
+const CH2_OBJECTS = [
+  { id: 'apple', label: 'Apple', isRed: true },
+  { id: 'ball', label: 'Ball', isRed: true },
+  { id: 'car', label: 'Car', isRed: true },
+  { id: 'flower', label: 'Flower', isRed: true },
+  { id: 'star', label: 'Blue Star', isRed: false },
+  { id: 'toy', label: 'Yellow Toy', isRed: false },
+  { id: 'leaf', label: 'Green Leaf', isRed: false }
 ];
 
-const MISSION_DRAG_STUDENTS = [
-  { name: 'Riya', expected: 'onlyA' },
-  { name: 'Aman', expected: 'both' },
-  { name: 'Priya', expected: 'both' },
-  { name: 'Karan', expected: 'onlyB' }
+const CH3_OBJECTS = [
+  { id: 'ball', label: 'Ball', isRound: true },
+  { id: 'orange', label: 'Orange', isRound: true },
+  { id: 'clock', label: 'Clock', isRound: true },
+  { id: 'apple', label: 'Apple', isRound: true },
+  { id: 'box', label: 'Square Box', isRound: false },
+  { id: 'triangle', label: 'Triangle', isRound: false },
+  { id: 'rectangle', label: 'Rectangle', isRound: false }
+];
+
+const CH8_DRAG_ITEMS = [
+  { id: 'car', label: 'Car', expected: 'onlyA' },
+  { id: 'apple', label: 'Apple', expected: 'both' },
+  { id: 'ball', label: 'Ball', expected: 'both' },
+  { id: 'clock', label: 'Clock', expected: 'onlyB' }
 ];
 
 export function StoryPhase({ muted, wonderVote, onDone }) {
-  const [sceneIdx, setSceneIdx] = useState(0);
+  const [chIdx, setChIdx] = useState(0);
 
-  // Scene 2 state
-  const [activeClub, setActiveClub] = useState('all');
+  // Ch 2 Red Scanner
+  const [redScanOn, setRedScanOn] = useState(false);
+  const [pickedRed, setPickedRed] = useState([]);
+  const [ch2Msg, setCh2Msg] = useState(null);
 
-  // Scene 3 state
-  const [venn2Filter, setVenn2Filter] = useState('none'); // 'none' | 'A' | 'B' | 'both'
-  const [clickedStudent2, setClickedStudent2] = useState(null);
+  // Ch 3 Shape Scanner
+  const [shapeScanOn, setShapeScanOn] = useState(false);
+  const [pickedRound, setPickedRound] = useState([]);
+  const [ch3Msg, setCh3Msg] = useState(null);
 
-  // Scene 4 state
-  const [venn3Focus, setVenn3Focus] = useState('all'); // 'all' | 'one' | 'two' | 'three'
+  // Ch 4 Secret Overlap
+  const [interActive, setInterActive] = useState(false);
+  const [ch4Dropped, setCh4Dropped] = useState([]);
+  const [ch4ActiveCard, setCh4ActiveCard] = useState(null);
 
-  // Scene 5 state (4 Detective Tasks)
-  const [taskIdx, setTaskIdx] = useState(0);
-  const [dragPlacements, setDragPlacements] = useState({});
-  const [selectedDragCard, setSelectedDragCard] = useState(null);
-  const [task2Picked, setTask2Picked] = useState([]);
-  const [task3Selected, setTask3Selected] = useState(null);
-  const [task4Selected, setTask4Selected] = useState(null);
-  const [taskStatus, setTaskStatus] = useState({ 0: null, 1: null, 2: null, 3: null }); // { ok, msg }
+  // Ch 5 Union vs Intersection
+  const [ch5Mode, setCh5Mode] = useState('inter'); // 'inter' | 'union'
 
-  const scene = SCENES[sceneIdx];
+  // Ch 6 3-Circle Mystery
+  const [ch6Filter, setCh6Filter] = useState('all'); // 'all' | 'one' | 'two' | 'three'
+  const [ch6Pick, setCh6Pick] = useState(null);
+
+  // Ch 7 Empty Intersection
+  const [ch7Scanned, setCh7Scanned] = useState(false);
+
+  // Ch 8 Challenge Room (5 puzzles)
+  const [puzIdx, setPuzIdx] = useState(0);
+  const [puzStatus, setPuzStatus] = useState({ 0: null, 1: null, 2: null, 3: null, 4: null });
+  const [puzHint, setPuzHint] = useState(false);
+  const [puz1Choice, setPuz1Choice] = useState(null);
+  const [puz2Placements, setPuz2Placements] = useState({});
+  const [puz2Card, setPuz2Card] = useState(null);
+  const [puz3Choice, setPuz3Choice] = useState(null);
+  const [puz4Choice, setPuz4Choice] = useState(null);
+  const [puz5Choice, setPuz5Choice] = useState(null);
+
+  const chapter = CHAPTERS[chIdx];
+  const puzzleScore = Object.values(puzStatus).filter(v => v?.ok).length;
 
   useEffect(() => {
-    const segs = getStoryNarration(sceneIdx);
-    if (segs.length) narrate(segs, !muted);
-    if (sceneIdx === 5) {
-      try { confetti({ particleCount: 75, spread: 75, origin: { y: 0.6 } }); } catch {}
+    setPuzHint(false);
+    const segs = getStoryNarration(chIdx);
+    if (segs.length) narrate(segs, true);
+    if (chIdx === 8) {
+      try { confetti({ particleCount: 90, spread: 80, origin: { y: 0.55 } }); } catch {}
     }
     return () => stopNarration();
-  }, [sceneIdx, muted]);
+  }, [chIdx]);
 
-  const replayVoice = () => {
+  const replayAudio = () => {
     if (muted) return;
-    const segs = getStoryNarration(sceneIdx);
+    const segs = getStoryNarration(chIdx);
     if (segs.length) narrate(segs, true);
   };
 
-  // Scene 5 scoring
-  const missionSolvedCount = Object.values(taskStatus).filter(s => s?.ok).length;
-
-  const placeMissionStudent = (name, zone) => {
-    if (!name) return;
-    setDragPlacements(prev => ({ ...prev, [name]: zone }));
-    setSelectedDragCard(null);
-    setTaskStatus(prev => ({ ...prev, 0: null }));
+  // Ch 2 Click Object
+  const handleCh2Pick = (obj) => {
+    setRedScanOn(true);
+    if (obj.isRed) {
+      const next = pickedRed.includes(obj.id) ? pickedRed : [...pickedRed, obj.id];
+      setPickedRed(next);
+      if (next.length === 4) {
+        narrate(simulateSuccessNarration('sim'), !muted);
+        setCh2Msg({ success: true, text: "Great! You found Set A = {apple, ball, car, flower} — all distinct red objects!" });
+      } else {
+        setCh2Msg({ success: true, text: `✓ ${obj.label} is RED! (${next.length}/4 found)` });
+      }
+    } else {
+      setCh2Msg({ success: false, text: `✕ ${obj.label} is NOT red, so it stays outside Set A.` });
+    }
   };
 
-  const checkMissionTask1 = () => {
-    if (Object.keys(dragPlacements).length < MISSION_DRAG_STUDENTS.length) {
-      setTaskStatus(prev => ({ ...prev, 0: { ok: false, msg: "Place all 4 students into a Venn region first!" } }));
+  // Ch 3 Click Object
+  const handleCh3Pick = (obj) => {
+    setShapeScanOn(true);
+    if (obj.isRound) {
+      const next = pickedRound.includes(obj.id) ? pickedRound : [...pickedRound, obj.id];
+      setPickedRound(next);
+      if (next.length === 4) {
+        narrate(simulateSuccessNarration('sim'), !muted);
+        setCh3Msg({ success: true, text: "Awesome! Set B = {ball, orange, clock, apple} — all round objects!" });
+      } else {
+        setCh3Msg({ success: true, text: `✓ ${obj.label} is ROUND! (${next.length}/4 found)` });
+      }
+    } else {
+      setCh3Msg({ success: false, text: `✕ ${obj.label} has corners — not round, so not in Set B.` });
+    }
+  };
+
+  // Ch 4 Drop to Overlap
+  const handleCh4Drop = (id) => {
+    if (!id) return;
+    if (id === 'apple' || id === 'ball') {
+      if (!ch4Dropped.includes(id)) {
+        const next = [...ch4Dropped, id];
+        setCh4Dropped(next);
+        if (next.length === 2) {
+          setInterActive(true);
+          narrate(simulateSuccessNarration('target'), !muted);
+        }
+      }
+    }
+    setCh4ActiveCard(null);
+  };
+
+  // Ch 8 Puzzle Helpers
+  const placePuz2 = (id, zone) => {
+    if (!id) return;
+    setPuz2Placements(prev => ({ ...prev, [id]: zone }));
+    setPuz2Card(null);
+    setPuzStatus(prev => ({ ...prev, 1: null }));
+  };
+
+  const checkPuz2 = () => {
+    if (Object.keys(puz2Placements).length < CH8_DRAG_ITEMS.length) {
+      setPuzStatus(prev => ({ ...prev, 1: { ok: false, msg: "Drag or tap all 4 treasures into the Venn regions first!" } }));
       return;
     }
-    const ok = MISSION_DRAG_STUDENTS.every(s => dragPlacements[s.name] === s.expected);
+    const ok = CH8_DRAG_ITEMS.every(it => puz2Placements[it.id] === it.expected);
     if (ok) {
       narrate(simulateSuccessNarration('target'), !muted);
-      setTaskStatus(prev => ({ ...prev, 0: { ok: true, msg: "Excellent! Aman and Priya belong in Both (A ∩ B), Riya in Dance Only, Karan in Music Only!" } }));
+      setPuzStatus(prev => ({ ...prev, 1: { ok: true, msg: "Excellent! Apple & Ball are Red AND Round (A ∩ B), Car is Red only, Clock is Round only!" } }));
     } else {
-      setTaskStatus(prev => ({ ...prev, 0: { ok: false, msg: "Not quite! Look for students listed in BOTH Dance (A) and Music (B)." } }));
+      setPuzStatus(prev => ({ ...prev, 1: { ok: false, msg: "Not quite — check which items are BOTH red AND round!" } }));
     }
   };
 
-  const checkMissionTask2 = () => {
-    const ok = task2Picked.length === 2 && task2Picked.includes('Priya') && task2Picked.includes('Rahul');
-    if (ok) {
-      narrate(simulateSuccessNarration('target'), !muted);
-      setTaskStatus(prev => ({ ...prev, 1: { ok: true, msg: "Spot on! Priya and Rahul appear in both Dance (A) and Art (C): {Priya, Rahul}." } }));
-    } else {
-      setTaskStatus(prev => ({ ...prev, 1: { ok: false, msg: "Not quite! Compare Dance {Riya, Aman, Priya, Rahul} and Art {Priya, Kabir, Rahul, Diya} carefully." } }));
-    }
-  };
-
-  const checkMissionTask3 = (optIdx) => {
-    setTask3Selected(optIdx);
-    if (optIdx === 0) {
-      narrate(simulateSuccessNarration('sim'), !muted);
-      setTaskStatus(prev => ({ ...prev, 2: { ok: true, msg: "Correct! Sneha and Tara sit inside the overlapping Music ∩ Art region." } }));
-    } else {
-      setTaskStatus(prev => ({ ...prev, 2: { ok: false, msg: "Look at the gold overlapping lens in the middle of Music (B) and Art (C)." } }));
-    }
-  };
-
-  const checkMissionTask4 = (optIdx) => {
-    setTask4Selected(optIdx);
-    if (optIdx === 1) {
-      narrate(simulateSuccessNarration('sim'), !muted);
-      setTaskStatus(prev => ({ ...prev, 3: { ok: true, msg: "Bravo! Only Priya participates in Dance (A), Music (B), AND Art (C): A ∩ B ∩ C = {Priya}!" } }));
-    } else {
-      setTaskStatus(prev => ({ ...prev, 3: { ok: false, msg: "Check which single student sits in the glowing center where ALL 3 circles overlap!" } }));
-    }
-  };
+  const PuzHints = [
+    "Check which numbers appear in BOTH A = {3, 6, 9} and B = {6, 9, 12}.",
+    "Apple and Ball are BOTH red and round! Car is red only; Clock is round only.",
+    "The symbol ∩ (upside-down U) stands for Intersection — shared elements in both sets.",
+    "Odd numbers {1, 3} and Even numbers {2, 4} have ZERO elements in common!",
+    "Look at the very center of the 3 circles where Red (A), Round (B), and Small (C) all meet."
+  ];
 
   const goNext = () => {
-    if (sceneIdx < SCENES.length - 1) setSceneIdx(i => i + 1);
+    if (chIdx < CHAPTERS.length - 1) setChIdx(i => i + 1);
     else onDone();
   };
 
   const goPrev = () => {
-    if (sceneIdx > 0) setSceneIdx(i => i - 1);
+    if (chIdx > 0) setChIdx(i => i - 1);
   };
 
   return (
@@ -187,33 +282,33 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
       <div className="glass-card phase-card">
         <div className="phase-header">
           <div>
-            <span className="phase-tag">PHASE 2 — INTERACTIVE STORY</span>
-            <h2>The Great School Fest — Find the Common Team!</h2>
+            <span className="phase-tag">PHASE 2 — INTERACTIVE ADVENTURE</span>
+            <h2>The Mystery of the Magical Treasure Museum</h2>
           </div>
 
           <div className="panel-dots">
-            {SCENES.map((s, idx) => (
+            {CHAPTERS.map((c, idx) => (
               <button
-                key={s.id}
-                className={`panel-dot ${idx === sceneIdx ? 'active' : ''}`}
-                onClick={() => setSceneIdx(idx)}
-                title={s.title}
+                key={c.id}
+                className={`panel-dot ${idx === chIdx ? 'active' : ''}`}
+                onClick={() => setChIdx(idx)}
+                title={c.title}
               />
             ))}
           </div>
         </div>
 
-        {/* Top Progress Strip */}
+        {/* Top Chapter Progress Strip */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
           <div className="progress-track" style={{ flex: 1 }}>
-            <div className="progress-fill" style={{ width: `${((sceneIdx + 1) / SCENES.length) * 100}%` }} />
+            <div className="progress-fill" style={{ width: `${((chIdx + 1) / CHAPTERS.length) * 100}%` }} />
           </div>
           <span style={{ fontWeight: 900, fontSize: '0.88rem', color: '#ffd54f' }}>
-            Scene {sceneIdx + 1} / {SCENES.length}
+            Chapter {chIdx + 1} / {CHAPTERS.length}
           </span>
           <button
             className="chip-btn"
-            onClick={replayVoice}
+            onClick={replayAudio}
             disabled={muted}
             style={{ fontSize: '0.8rem', padding: '5px 12px' }}
           >
@@ -222,456 +317,639 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
         </div>
 
         <div className="story-content-wrapper">
-          {/* ==================== LEFT INTERACTIVE VISUAL STAGE ==================== */}
+          {/* ==================== LEFT VISUAL & INTERACTIVE STAGE ==================== */}
           <div className="story-visual-card">
             <div className="story-card-top-bar">
               <div className="story-location-badge">
-                <span>📍</span>
-                <span>{scene.tag}</span>
+                <span>🏛️</span>
+                <span>{chapter.tag}</span>
               </div>
-              {sceneIdx === 4 && (
+              {chIdx === 7 && (
                 <span style={{ fontSize: '0.82rem', fontWeight: 900, color: '#00e676' }}>
-                  Score: {missionSolvedCount} / 4
+                  Solved: {puzzleScore} / 5
                 </span>
               )}
             </div>
 
-            {/* Scene 1 Visual */}
-            {sceneIdx === 0 && (
+            {/* CHAPTER 1: Entrance */}
+            {chIdx === 0 && (
               <div className="visual-graphic-container" style={{ padding: 6 }}>
-                <StorySceneVisual scene="fest_entrance" />
+                <MuseumSceneArt scene="entrance" />
               </div>
             )}
 
-            {/* Scene 2 Visual (Interactive 3 Club Cards) */}
-            {sceneIdx === 1 && (
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div className="visual-graphic-container" style={{ padding: 6 }}>
-                  <StorySceneVisual scene="meet_clubs" activeClub={activeClub} onSelectClub={(id) => setActiveClub(prev => (prev === id ? 'all' : id))} />
-                </div>
-                <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  {[
-                    { id: 'all', label: 'All 3 Clubs' },
-                    { id: 'A', label: '💃 Dance (A)' },
-                    { id: 'B', label: '🎵 Music (B)' },
-                    { id: 'C', label: '🎨 Art (C)' }
-                  ].map(btn => (
-                    <button
-                      key={btn.id}
-                      className={`chip-btn ${activeClub === btn.id ? 'active' : ''}`}
-                      style={{ padding: '4px 10px', fontSize: '0.78rem' }}
-                      onClick={() => setActiveClub(btn.id)}
-                    >{btn.label}</button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Scene 3 Visual (Interactive 2-Circle Venn Diagram with Animated Overlap) */}
-            {sceneIdx === 2 && (
+            {/* CHAPTER 2: Red Scanner (Set A) */}
+            {chIdx === 1 && (
               <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                  <svg width="280" height="206" viewBox="0 0 280 206" style={{ maxWidth: '100%', height: 'auto' }}>
-                    <text x="80" y="22" fill="#38bdf8" fontSize="12" fontWeight="900" textAnchor="middle">💃 Dance (A)</text>
-                    <text x="200" y="22" fill="#c084fc" fontSize="12" fontWeight="900" textAnchor="middle">🎵 Music (B)</text>
-
-                    <circle
-                      cx="104"
-                      cy="104"
-                      r="64"
-                      fill={venn2Filter === 'A' ? 'rgba(56,189,248,0.34)' : 'rgba(56,189,248,0.12)'}
-                      stroke="#38bdf8"
-                      strokeWidth={venn2Filter === 'A' ? 3.8 : 2.3}
-                    />
-                    <circle
-                      cx="176"
-                      cy="104"
-                      r="64"
-                      fill={venn2Filter === 'B' ? 'rgba(192,132,252,0.34)' : 'rgba(192,132,252,0.12)'}
-                      stroke="#c084fc"
-                      strokeWidth={venn2Filter === 'B' ? 3.8 : 2.3}
-                    />
-
-                    {/* Animated Overlap */}
-                    <path
-                      d="M 140 51.2 A 64 64 0 0 1 140 156.8 A 64 64 0 0 1 140 51.2 Z"
-                      fill={venn2Filter === 'both' ? 'rgba(250,204,21,0.52)' : 'rgba(250,204,21,0.18)'}
-                      stroke="#facc15"
-                      strokeWidth={venn2Filter === 'both' ? 3.8 : 2}
-                    />
-                    {venn2Filter === 'both' && (
-                      <circle cx="140" cy="104" r="28" fill="rgba(250,204,21,0.22)" className="lab-pulse-ring" />
+                  <svg width="300" height="196" viewBox="0 0 300 196" style={{ maxWidth: '100%', height: 'auto' }}>
+                    <rect width="300" height="196" rx="12" fill="#130f36" />
+                    {/* Red Scanner Beam Overlay */}
+                    {redScanOn && (
+                      <rect x="8" y="8" width="284" height="180" rx="10" fill="rgba(239, 68, 68, 0.1)" stroke="#ef4444" strokeWidth="2.5" strokeDasharray="8 4" />
                     )}
+                    <text x="150" y="24" fill="#fca5a5" fontSize="10.5" fontWeight="900" textAnchor="middle">
+                      {redScanOn ? '🔴 RED SCANNER ACTIVE: Tap Red Objects!' : 'Click Red Scanner or tap objects below:'}
+                    </text>
 
-                    {SCENE3_STUDENTS.map(stu => {
-                      const isBoth = stu.inA && stu.inB;
-                      const dimmed =
-                        (venn2Filter === 'A' && !stu.inA) ||
-                        (venn2Filter === 'B' && !stu.inB) ||
-                        (venn2Filter === 'both' && !isBoth);
-
+                    {CH2_OBJECTS.map((obj, idx) => {
+                      const col = idx % 4;
+                      const row = Math.floor(idx / 4);
+                      const ox = 45 + col * 70 + (row === 1 ? 35 : 0);
+                      const oy = 68 + row * 72;
+                      const picked = pickedRed.includes(obj.id);
+                      const highlighted = redScanOn && obj.isRed;
                       return (
-                        <g
-                          key={stu.name}
-                          onClick={() => setClickedStudent2(stu)}
-                          style={{ cursor: 'pointer', opacity: dimmed ? 0.35 : 1, transition: 'opacity 0.25s ease' }}
-                        >
+                        <g key={obj.id} onClick={() => handleCh2Pick(obj)} style={{ cursor: 'pointer' }}>
                           <rect
-                            x={stu.x - 24}
-                            y={stu.y - 11}
-                            width="48"
-                            height="21"
-                            rx="10"
-                            fill={clickedStudent2?.name === stu.name ? '#facc15' : isBoth ? 'rgba(250,204,21,0.28)' : 'rgba(15,23,42,0.78)'}
-                            stroke={isBoth ? '#facc15' : 'rgba(255,255,255,0.26)'}
-                            strokeWidth="1.5"
+                            x={ox - 27}
+                            y={oy - 22}
+                            width="54"
+                            height="54"
+                            rx="12"
+                            fill={picked ? 'rgba(0,230,118,0.22)' : highlighted ? 'rgba(239,68,68,0.22)' : 'rgba(255,255,255,0.06)'}
+                            stroke={picked ? '#00e676' : highlighted ? '#ef4444' : 'rgba(255,255,255,0.2)'}
+                            strokeWidth={picked || highlighted ? 2.4 : 1.4}
                           />
-                          <text
-                            x={stu.x}
-                            y={stu.y + 3.5}
-                            fill={clickedStudent2?.name === stu.name ? '#0a0a2e' : isBoth ? '#fef08a' : '#f1f5f9'}
-                            fontSize="11"
-                            fontWeight="900"
-                            textAnchor="middle"
-                          >{stu.name}</text>
+                          <TreasureIcon id={obj.id} x={ox} y={oy} size={26} />
                         </g>
                       );
                     })}
+                  </svg>
+                </div>
 
-                    <text x="140" y="192" fill="#cbd5e1" fontSize="10.5" fontWeight="800" textAnchor="middle">
-                      Click any button below or tap a student name!
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button className={`chip-btn ${redScanOn ? 'active' : ''}`} onClick={() => setRedScanOn(s => !s)}>
+                    🔴 {redScanOn ? 'Red Scanner ON' : 'Activate Red Scanner'}
+                  </button>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#fca5a5' }}>
+                    A = &#123;{pickedRed.length ? pickedRed.join(', ') : '...'}&#125;
+                  </span>
+                </div>
+                <FeedbackBanner feedback={ch2Msg} />
+              </div>
+            )}
+
+            {/* CHAPTER 3: Shape Scanner (Set B) */}
+            {chIdx === 2 && (
+              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="interactive-svg-stage" style={{ padding: 10 }}>
+                  <svg width="300" height="196" viewBox="0 0 300 196" style={{ maxWidth: '100%', height: 'auto' }}>
+                    <rect width="300" height="196" rx="12" fill="#130f36" />
+                    {shapeScanOn && (
+                      <circle cx="150" cy="98" r="88" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" strokeWidth="2.4" strokeDasharray="6 4" className="lab-pulse-ring" />
+                    )}
+                    <text x="150" y="24" fill="#7dd3fc" fontSize="10.5" fontWeight="900" textAnchor="middle">
+                      {shapeScanOn ? '🔵 SHAPE SCANNER ACTIVE: Tap Round Objects!' : 'Click Shape Scanner or tap round objects:'}
+                    </text>
+
+                    {CH3_OBJECTS.map((obj, idx) => {
+                      const col = idx % 4;
+                      const row = Math.floor(idx / 4);
+                      const ox = 45 + col * 70 + (row === 1 ? 35 : 0);
+                      const oy = 68 + row * 72;
+                      const picked = pickedRound.includes(obj.id);
+                      const highlighted = shapeScanOn && obj.isRound;
+                      return (
+                        <g key={obj.id} onClick={() => handleCh3Pick(obj)} style={{ cursor: 'pointer' }}>
+                          <rect
+                            x={ox - 27}
+                            y={oy - 22}
+                            width="54"
+                            height="54"
+                            rx={obj.isRound && shapeScanOn ? 27 : 12}
+                            fill={picked ? 'rgba(0,230,118,0.22)' : highlighted ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.06)'}
+                            stroke={picked ? '#00e676' : highlighted ? '#38bdf8' : 'rgba(255,255,255,0.2)'}
+                            strokeWidth={picked || highlighted ? 2.4 : 1.4}
+                          />
+                          <TreasureIcon id={obj.id} x={ox} y={oy} size={26} />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <button className={`chip-btn ${shapeScanOn ? 'active' : ''}`} onClick={() => setShapeScanOn(s => !s)}>
+                    🔵 {shapeScanOn ? 'Shape Scanner ON' : 'Activate Shape Scanner'}
+                  </button>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#7dd3fc' }}>
+                    B = &#123;{pickedRound.length ? pickedRound.join(', ') : '...'}&#125;
+                  </span>
+                </div>
+                <FeedbackBanner feedback={ch3Msg} />
+              </div>
+            )}
+
+            {/* CHAPTER 4: Secret Overlap (Animated Apple & Ball + Drag to Overlap) */}
+            {chIdx === 3 && (
+              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="interactive-svg-stage" style={{ padding: 10 }}>
+                  <svg width="300" height="202" viewBox="0 0 300 202" style={{ maxWidth: '100%', height: 'auto' }}>
+                    <text x="84" y="20" fill="#f87171" fontSize="11.5" fontWeight="900" textAnchor="middle">🔴 Red (Set A)</text>
+                    <text x="216" y="20" fill="#38bdf8" fontSize="11.5" fontWeight="900" textAnchor="middle">🔵 Round (Set B)</text>
+
+                    <circle
+                      cx="112"
+                      cy="102"
+                      r="66"
+                      fill="rgba(239,68,68,0.16)"
+                      stroke="#ef4444"
+                      strokeWidth="2.6"
+                      style={{ opacity: interActive ? 0.45 : 1, transition: 'opacity 0.4s ease' }}
+                    />
+                    <circle
+                      cx="188"
+                      cy="102"
+                      r="66"
+                      fill="rgba(56,189,248,0.16)"
+                      stroke="#38bdf8"
+                      strokeWidth="2.6"
+                      style={{ opacity: interActive ? 0.45 : 1, transition: 'opacity 0.4s ease' }}
+                    />
+
+                    {/* Central Overlap Lens */}
+                    <path
+                      d="M 150 47.6 A 66 66 0 0 1 150 156.4 A 66 66 0 0 1 150 47.6 Z"
+                      fill={interActive ? 'rgba(250,204,21,0.48)' : 'rgba(250,204,21,0.16)'}
+                      stroke="#facc15"
+                      strokeWidth={interActive ? 3.5 : 2}
+                    />
+                    {interActive && (
+                      <circle cx="150" cy="102" r="28" fill="rgba(250,204,21,0.22)" className="lab-pulse-ring" />
+                    )}
+
+                    {/* Outer Objects (Dimmed when Intersection active) */}
+                    <g style={{ opacity: interActive ? 0.3 : 1, transition: 'opacity 0.4s ease' }}>
+                      <TreasureIcon id="car" x={76} y={78} size={24} />
+                      <TreasureIcon id="flower" x={76} y={128} size={24} />
+                      <TreasureIcon id="orange" x={224} y={78} size={24} />
+                      <TreasureIcon id="clock" x={224} y={128} size={24} />
+                    </g>
+
+                    {/* Common Objects Animate Into Center Overlap! */}
+                    <g style={{ transform: interActive ? 'translate(0px, 0px)' : 'translate(-22px, -6px)', transition: 'transform 0.6s ease' }}>
+                      <TreasureIcon id="apple" x={150} y={80} size={26} />
+                    </g>
+                    <g style={{ transform: interActive ? 'translate(0px, 0px)' : 'translate(22px, 6px)', transition: 'transform 0.6s ease' }}>
+                      <TreasureIcon id="ball" x={150} y={128} size={26} />
+                    </g>
+
+                    <text x="150" y="190" fill="#facc15" fontSize="11" fontWeight="900" textAnchor="middle">
+                      A ∩ B = &#123;apple, ball&#125;
                     </text>
                   </svg>
                 </div>
 
+                {/* Controls + Mini Drag-to-Overlap */}
                 <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <button className={`chip-btn ${venn2Filter === 'A' ? 'active' : ''}`} style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setVenn2Filter('A')}>Set A</button>
-                  <button className={`chip-btn ${venn2Filter === 'B' ? 'active' : ''}`} style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setVenn2Filter('B')}>Set B</button>
-                  <button className={`chip-btn ${venn2Filter === 'both' ? 'active' : ''}`} style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => setVenn2Filter('both')}>✨ Intersection A ∩ B</button>
-                  <button className="chip-btn" style={{ padding: '4px 10px', fontSize: '0.78rem' }} onClick={() => { setVenn2Filter('none'); setClickedStudent2(null); }}>Reset</button>
+                  <button
+                    className={`chip-btn ${interActive ? 'active' : ''}`}
+                    onClick={() => {
+                      const next = !interActive;
+                      setInterActive(next);
+                      if (next) narrate(simulateSuccessNarration('target'), !muted);
+                    }}
+                  >
+                    ✨ {interActive ? 'Intersection Highlighted (A ∩ B)' : 'Activate Intersection (A ∩ B)'}
+                  </button>
                 </div>
 
-                {clickedStudent2 && (
-                  <div style={{ fontSize: '0.82rem', fontWeight: 700, textAlign: 'center', color: clickedStudent2.inA && clickedStudent2.inB ? '#86efac' : '#cbd5e1' }}>
-                    {clickedStudent2.inA && clickedStudent2.inB
-                      ? `✓ ${clickedStudent2.name} is in BOTH Dance (A) and Music (B) → ${clickedStudent2.name} ∈ A ∩ B`
-                      : `✕ ${clickedStudent2.name} is only in ${clickedStudent2.inA ? 'Dance (A)' : 'Music (B)'}, not both.`}
+                <div
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => { e.preventDefault(); handleCh4Drop(e.dataTransfer.getData('text/plain') || ch4ActiveCard); }}
+                  onClick={() => ch4ActiveCard && handleCh4Drop(ch4ActiveCard)}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 12,
+                    background: 'rgba(250,204,21,0.12)',
+                    border: '1.8px dashed #facc15',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    flexWrap: 'wrap'
+                  }}
+                >
+                  <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#fde047' }}>
+                    {ch4Dropped.length === 2 ? '✓ Dragged {apple, ball} into A ∩ B!' : 'Drag or tap Red+Round treasures here:'}
+                  </span>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    {['apple', 'ball', 'car'].filter(id => !ch4Dropped.includes(id)).map(id => (
+                      <button
+                        key={id}
+                        draggable
+                        onDragStart={(e) => { e.dataTransfer.setData('text/plain', id); setCh4ActiveCard(id); }}
+                        onClick={(e) => { e.stopPropagation(); setCh4ActiveCard(id); }}
+                        className={`chip-btn ${ch4ActiveCard === id ? 'active' : ''}`}
+                        style={{ padding: '3px 9px', fontSize: '0.76rem', cursor: 'grab' }}
+                      >
+                        {id === 'apple' ? '🍎 Apple' : id === 'ball' ? '🔴 Ball' : '🚗 Car'}
+                      </button>
+                    ))}
                   </div>
-                )}
+                </div>
               </div>
             )}
 
-            {/* Scene 4 Visual (Interactive 3-Circle Venn Mystery) */}
-            {sceneIdx === 3 && (
+            {/* CHAPTER 5: Union vs Intersection */}
+            {chIdx === 4 && (
               <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                  <svg width="280" height="215" viewBox="0 0 280 215" style={{ maxWidth: '100%', height: 'auto' }}>
-                    <circle cx="110" cy="82" r="56" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="2.5" />
-                    <circle cx="170" cy="82" r="56" fill="rgba(192,132,252,0.16)" stroke="#c084fc" strokeWidth="2.5" />
-                    <circle cx="140" cy="130" r="56" fill="rgba(52,211,153,0.16)" stroke="#34d399" strokeWidth="2.5" />
-
-                    {/* Highlighted Center A ∩ B ∩ C */}
+                  <svg width="300" height="196" viewBox="0 0 300 196" style={{ maxWidth: '100%', height: 'auto' }}>
                     <circle
-                      cx="140"
-                      cy="98"
-                      r="19"
-                      fill={venn3Focus === 'three' ? 'rgba(250,204,21,0.55)' : 'rgba(250,204,21,0.28)'}
-                      stroke="#facc15"
-                      strokeWidth={venn3Focus === 'three' ? 3.5 : 2}
+                      cx="112"
+                      cy="96"
+                      r="64"
+                      fill={ch5Mode === 'union' ? 'rgba(0,229,255,0.38)' : 'rgba(239,68,68,0.1)'}
+                      stroke={ch5Mode === 'union' ? '#00e5ff' : '#ef4444'}
+                      strokeWidth={ch5Mode === 'union' ? 3.5 : 2}
                     />
-                    {venn3Focus === 'three' && (
-                      <circle cx="140" cy="98" r="23" fill="none" stroke="#facc15" strokeWidth="2" className="lab-pulse-ring" />
-                    )}
+                    <circle
+                      cx="188"
+                      cy="96"
+                      r="64"
+                      fill={ch5Mode === 'union' ? 'rgba(0,229,255,0.38)' : 'rgba(56,189,248,0.1)'}
+                      stroke={ch5Mode === 'union' ? '#00e5ff' : '#38bdf8'}
+                      strokeWidth={ch5Mode === 'union' ? 3.5 : 2}
+                    />
+                    <path
+                      d="M 150 43.2 A 64 64 0 0 1 150 148.8 A 64 64 0 0 1 150 43.2 Z"
+                      fill={ch5Mode === 'inter' ? 'rgba(250,204,21,0.52)' : 'rgba(0,229,255,0.45)'}
+                      stroke={ch5Mode === 'inter' ? '#facc15' : '#00e5ff'}
+                      strokeWidth="3.2"
+                    />
+                    <g opacity={ch5Mode === 'union' ? 1 : 0.35}>
+                      <TreasureIcon id="car" x={76} y={76} size={22} />
+                      <TreasureIcon id="flower" x={76} y={120} size={22} />
+                      <TreasureIcon id="orange" x={224} y={76} size={22} />
+                      <TreasureIcon id="clock" x={224} y={120} size={22} />
+                    </g>
+                    <TreasureIcon id="apple" x={150} y={76} size={24} />
+                    <TreasureIcon id="ball" x={150} y={120} size={24} />
 
-                    <text x="58" y="28" fill="#38bdf8" fontSize="11" fontWeight="900" textAnchor="middle">💃 Dance (A)</text>
-                    <text x="222" y="28" fill="#c084fc" fontSize="11" fontWeight="900" textAnchor="middle">🎵 Music (B)</text>
-                    <text x="140" y="200" fill="#34d399" fontSize="11" fontWeight="900" textAnchor="middle">🎨 Art (C)</text>
+                    <text x="150" y="184" fill={ch5Mode === 'inter' ? '#facc15' : '#00e5ff'} fontSize="10.5" fontWeight="900" textAnchor="middle">
+                      {ch5Mode === 'inter'
+                        ? 'INTERSECTION (A ∩ B) = {apple, ball} · BOTH only!'
+                        : 'UNION (A ∪ B) = ALL 6 objects · EITHER or BOTH!'}
+                    </text>
+                  </svg>
+                </div>
 
-                    {/* Only 1 Club */}
-                    <g opacity={venn3Focus === 'all' || venn3Focus === 'one' ? 1 : 0.28}>
-                      <text x="84" y="70" fill="#e2e8f0" fontSize="10.5" fontWeight="800" textAnchor="middle">Riya, Rahul</text>
-                      <text x="196" y="70" fill="#e2e8f0" fontSize="10.5" fontWeight="800" textAnchor="middle">Karan</text>
-                      <text x="140" y="160" fill="#e2e8f0" fontSize="10.5" fontWeight="800" textAnchor="middle">Kabir, Diya</text>
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
+                  <button className={`chip-btn ${ch5Mode === 'inter' ? 'active' : ''}`} onClick={() => setCh5Mode('inter')}>
+                    ✨ Highlight Intersection (A ∩ B)
+                  </button>
+                  <button className={`chip-btn ${ch5Mode === 'union' ? 'active' : ''}`} onClick={() => setCh5Mode('union')}>
+                    🌐 Highlight Union (A ∪ B)
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* CHAPTER 6: Three-Circle Mystery */}
+            {chIdx === 5 && (
+              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="interactive-svg-stage" style={{ padding: 10 }}>
+                  <svg width="300" height="212" viewBox="0 0 300 212" style={{ maxWidth: '100%', height: 'auto' }}>
+                    <circle cx="118" cy="82" r="56" fill="rgba(239,68,68,0.14)" stroke="#ef4444" strokeWidth="2.4" />
+                    <circle cx="182" cy="82" r="56" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeWidth="2.4" />
+                    <circle cx="150" cy="132" r="56" fill="rgba(52,211,153,0.14)" stroke="#34d399" strokeWidth="2.4" />
+
+                    <circle
+                      cx="150"
+                      cy="100"
+                      r="20"
+                      fill={ch6Filter === 'three' ? 'rgba(250,204,21,0.52)' : 'rgba(250,204,21,0.22)'}
+                      stroke="#facc15"
+                      strokeWidth={ch6Filter === 'three' ? 3.5 : 2}
+                    />
+
+                    <text x="64" y="26" fill="#f87171" fontSize="10.5" fontWeight="900" textAnchor="middle">🔴 Red (A)</text>
+                    <text x="236" y="26" fill="#38bdf8" fontSize="10.5" fontWeight="900" textAnchor="middle">🔵 Round (B)</text>
+                    <text x="150" y="202" fill="#34d399" fontSize="10.5" fontWeight="900" textAnchor="middle">📏 Small (C)</text>
+
+                    {/* Only 1 Set */}
+                    <g opacity={ch6Filter === 'all' || ch6Filter === 'one' ? 1 : 0.25}>
+                      <TreasureIcon id="car" x={92} y={70} size={20} />
+                      <TreasureIcon id="clock" x={208} y={70} size={20} />
+                      <TreasureIcon id="key" x={150} y={160} size={20} />
                     </g>
 
-                    {/* Pairwise 2 Clubs */}
-                    <g opacity={venn3Focus === 'all' || venn3Focus === 'two' ? 1 : 0.28}>
-                      <text x="140" y="58" fill="#fde047" fontSize="11" fontWeight="900" textAnchor="middle">Aman</text>
-                      <text x="176" y="116" fill="#fde047" fontSize="11" fontWeight="900" textAnchor="middle">Sneha</text>
-                      <text x="104" y="116" fill="#94a3b8" fontSize="10" fontWeight="800" textAnchor="middle">∅</text>
+                    {/* 2 Sets */}
+                    <g opacity={ch6Filter === 'all' || ch6Filter === 'two' ? 1 : 0.25}>
+                      <TreasureIcon id="giant_ball" x={150} y={56} size={20} showLabel={false} />
+                      <TreasureIcon id="gem" x={115} y={114} size={18} showLabel={false} />
+                      <TreasureIcon id="coin" x={185} y={114} size={18} showLabel={false} />
                     </g>
 
-                    {/* Center All 3 Clubs */}
-                    <text x="140" y="102" fill="#ffffff" fontSize="11.5" fontWeight="900" textAnchor="middle">Priya</text>
+                    {/* All 3 Sets: Small Red Marble! */}
+                    <g onClick={() => setCh6Pick('marble')} style={{ cursor: 'pointer' }}>
+                      <TreasureIcon id="marble" x={150} y={98} size={20} showLabel={false} />
+                    </g>
                   </svg>
                 </div>
 
                 <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
                   {[
                     { id: 'all', label: 'All Regions' },
-                    { id: 'one', label: 'Only 1 Club' },
-                    { id: 'two', label: '2 Clubs (A∩B, B∩C)' },
-                    { id: 'three', label: '★ All 3 (A∩B∩C)' }
+                    { id: 'one', label: 'Only 1 Set' },
+                    { id: 'two', label: '2 Sets' },
+                    { id: 'three', label: '★ A ∩ B ∩ C (Marble)' }
                   ].map(f => (
                     <button
                       key={f.id}
-                      className={`chip-btn ${venn3Focus === f.id ? 'active' : ''}`}
-                      style={{ padding: '4px 10px', fontSize: '0.78rem' }}
-                      onClick={() => setVenn3Focus(f.id)}
+                      className={`chip-btn ${ch6Filter === f.id ? 'active' : ''}`}
+                      style={{ padding: '4px 10px', fontSize: '0.76rem' }}
+                      onClick={() => { setCh6Filter(f.id); if (f.id === 'three') setCh6Pick('marble'); }}
                     >{f.label}</button>
                   ))}
                 </div>
+                {ch6Pick === 'marble' && (
+                  <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#86efac', textAlign: 'center' }}>
+                    ✓ Red Marble is Red (A) + Round (B) + Small (C) → A ∩ B ∩ C = &#123;Red Marble&#125;!
+                  </div>
+                )}
               </div>
             )}
 
-            {/* Scene 5 Visual (Interactive 4-Task Detective Mission!) */}
-            {sceneIdx === 4 && (
+            {/* CHAPTER 7: Empty Intersection (Disjoint Sets) */}
+            {chIdx === 6 && (
+              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+                <IntersectionDiagram
+                  diagramData={{
+                    mode: 'venn_disjoint',
+                    labelA: 'Odd Gems {1, 3, 5}',
+                    labelB: 'Even Gems {2, 4, 6}',
+                    itemsA: '1, 3, 5',
+                    itemsB: '2, 4, 6'
+                  }}
+                  size={215}
+                />
+                <button
+                  className={`chip-btn ${ch7Scanned ? 'active' : ''}`}
+                  onClick={() => {
+                    setCh7Scanned(true);
+                    narrate(simulateSuccessNarration('sim'), !muted);
+                  }}
+                >
+                  🔍 {ch7Scanned ? 'A ∩ B = ∅ (Zero Overlap Verified!)' : 'Scan Both Sets for Overlap'}
+                </button>
+              </div>
+            )}
+
+            {/* CHAPTER 8: Intersection Challenge Room (5 Interactive Puzzles) */}
+            {chIdx === 7 && (
               <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
-                  {[0, 1, 2, 3].map(idx => (
+                  {[0, 1, 2, 3, 4].map(idx => (
                     <button
                       key={idx}
-                      className={`chip-btn ${taskIdx === idx ? 'active' : ''}`}
+                      className={`chip-btn ${puzIdx === idx ? 'active' : ''}`}
                       style={{
                         padding: '4px 10px',
-                        fontSize: '0.78rem',
-                        borderColor: taskStatus[idx]?.ok ? '#00e676' : undefined
+                        fontSize: '0.76rem',
+                        borderColor: puzStatus[idx]?.ok ? '#00e676' : undefined
                       }}
-                      onClick={() => setTaskIdx(idx)}
+                      onClick={() => { setPuzIdx(idx); setPuzHint(false); }}
                     >
-                      {taskStatus[idx]?.ok ? '✓ ' : ''}Task {idx + 1}
+                      {puzStatus[idx]?.ok ? '✓ ' : ''}Puzzle {idx + 1}
                     </button>
                   ))}
                 </div>
 
-                {/* Task 1: Drag & Drop */}
-                {taskIdx === 0 && (() => {
-                  const unplaced = MISSION_DRAG_STUDENTS.filter(s => !dragPlacements[s.name]);
+                {/* Puzzle 1: Common elements from 2 sets */}
+                {puzIdx === 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+                    <IntersectionDiagram
+                      diagramData={{ mode: 'set_lists', labelA: 'Set A', setA: '{ 3, 6, 9 }', labelB: 'Set B', setB: '{ 6, 9, 12 }' }}
+                      size={180}
+                    />
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, width: '100%' }}>
+                      {['{6, 9}', '{3, 12}', '{3, 6, 9, 12}', '∅'].map((opt, idx) => (
+                        <button
+                          key={opt}
+                          className={`chip-btn ${puz1Choice === idx ? 'active' : ''}`}
+                          onClick={() => {
+                            setPuz1Choice(idx);
+                            setPuzStatus(prev => ({
+                              ...prev,
+                              0: idx === 0
+                                ? { ok: true, msg: "Correct! 6 and 9 appear in both Set A and Set B." }
+                                : { ok: false, msg: "Look closely for elements present in BOTH lists." }
+                            }));
+                          }}
+                        >{opt}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Puzzle 2: Drag & Drop Objects into Venn */}
+                {puzIdx === 1 && (() => {
+                  const unplaced = CH8_DRAG_ITEMS.filter(it => !puz2Placements[it.id]);
                   const dropProps = (zone) => ({
                     onDragOver: (e) => e.preventDefault(),
-                    onDrop: (e) => {
-                      e.preventDefault();
-                      placeMissionStudent(e.dataTransfer.getData('text/plain') || selectedDragCard, zone);
-                    },
-                    onClick: () => selectedDragCard && placeMissionStudent(selectedDragCard, zone)
+                    onDrop: (e) => { e.preventDefault(); placePuz2(e.dataTransfer.getData('text/plain') || puz2Card, zone); },
+                    onClick: () => puz2Card && placePuz2(puz2Card, zone)
                   });
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#cbd5e1', textAlign: 'center' }}>
-                        Drag or tap students into Dance Only (A), Both (A ∩ B), or Music Only (B):
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#cbd5e1', textAlign: 'center' }}>
+                        Drag or tap each treasure into Red Only (A), Both (A ∩ B), or Round Only (B):
                       </div>
                       <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
-                        {unplaced.map(s => (
+                        {unplaced.map(it => (
                           <button
-                            key={s.name}
+                            key={it.id}
                             draggable
-                            onDragStart={(e) => {
-                              e.dataTransfer.setData('text/plain', s.name);
-                              setSelectedDragCard(s.name);
-                            }}
-                            onClick={() => setSelectedDragCard(prev => (prev === s.name ? null : s.name))}
-                            className={`chip-btn ${selectedDragCard === s.name ? 'active' : ''}`}
-                            style={{ padding: '4px 10px', fontSize: '0.8rem', cursor: 'grab' }}
-                          >🧑 {s.name}</button>
+                            onDragStart={(e) => { e.dataTransfer.setData('text/plain', it.id); setPuz2Card(it.id); }}
+                            onClick={() => setPuz2Card(it.id)}
+                            className={`chip-btn ${puz2Card === it.id ? 'active' : ''}`}
+                            style={{ padding: '4px 10px', fontSize: '0.78rem', cursor: 'grab' }}
+                          >{it.label}</button>
                         ))}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
                         {[
-                          { key: 'onlyA', label: '💃 Dance Only', color: '#38bdf8' },
-                          { key: 'both', label: '✨ A ∩ B', color: '#facc15' },
-                          { key: 'onlyB', label: '🎵 Music Only', color: '#c084fc' }
+                          { key: 'onlyA', title: 'Red Only', color: '#ef4444' },
+                          { key: 'both', title: 'A ∩ B', color: '#facc15' },
+                          { key: 'onlyB', title: 'Round Only', color: '#38bdf8' }
                         ].map(z => (
                           <div
                             key={z.key}
                             {...dropProps(z.key)}
                             style={{
-                              minHeight: 74,
+                              minHeight: 72,
                               padding: 6,
-                              borderRadius: 12,
-                              background: 'rgba(255,255,255,0.06)',
-                              border: `1.8px dashed ${selectedDragCard ? z.color : 'rgba(255,255,255,0.22)'}`,
+                              borderRadius: 10,
+                              background: 'rgba(255,255,255,0.05)',
+                              border: `1.8px dashed ${puz2Card ? z.color : 'rgba(255,255,255,0.22)'}`,
                               display: 'flex',
                               flexDirection: 'column',
                               alignItems: 'center',
                               gap: 4
                             }}
                           >
-                            <span style={{ fontSize: '0.72rem', fontWeight: 900, color: z.color }}>{z.label}</span>
-                            {MISSION_DRAG_STUDENTS.filter(s => dragPlacements[s.name] === z.key).map(s => (
+                            <span style={{ fontSize: '0.72rem', fontWeight: 900, color: z.color }}>{z.title}</span>
+                            {CH8_DRAG_ITEMS.filter(it => puz2Placements[it.id] === z.key).map(it => (
                               <span
-                                key={s.name}
+                                key={it.id}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setDragPlacements(prev => { const c = { ...prev }; delete c[s.name]; return c; });
+                                  setPuz2Placements(prev => { const c = { ...prev }; delete c[it.id]; return c; });
                                 }}
                                 style={{ fontSize: '0.76rem', fontWeight: 800, background: 'rgba(0,0,0,0.45)', padding: '2px 8px', borderRadius: 99, cursor: 'pointer' }}
-                              >{s.name} ✕</span>
+                              >{it.label} ✕</span>
                             ))}
                           </div>
                         ))}
                       </div>
-                      <button className="btn btn-primary" style={{ padding: '7px 14px', fontSize: '0.86rem' }} onClick={checkMissionTask1}>
-                        ✓ Check Task 1
+                      <button className="btn btn-primary" style={{ padding: '6px 12px', fontSize: '0.84rem' }} onClick={checkPuz2}>
+                        ✓ Check Venn Sort
                       </button>
                     </div>
                   );
                 })()}
 
-                {/* Task 2: Select common elements from Dance & Art */}
-                {taskIdx === 1 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%', alignItems: 'center' }}>
+                {/* Puzzle 3: Notation Match */}
+                {puzIdx === 2 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
                     <IntersectionDiagram
-                      diagramData={{
-                        mode: 'set_lists',
-                        labelA: '💃 Dance (A)',
-                        setA: '{ Riya, Aman, Priya, Rahul }',
-                        labelB: '🎨 Art (C)',
-                        setB: '{ Priya, Kabir, Rahul, Diya }'
-                      }}
-                      size={180}
-                    />
-                    <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#cbd5e1' }}>
-                      Tap the students in Dance ∩ Art (A ∩ C):
-                    </div>
-                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-                      {['Riya', 'Priya', 'Kabir', 'Rahul', 'Aman', 'Diya'].map(nm => (
-                        <button
-                          key={nm}
-                          className={`chip-btn ${task2Picked.includes(nm) ? 'active' : ''}`}
-                          style={{ padding: '4px 10px', fontSize: '0.8rem' }}
-                          onClick={() => setTask2Picked(p => p.includes(nm) ? p.filter(x => x !== nm) : [...p, nm])}
-                        >{nm}</button>
-                      ))}
-                    </div>
-                    <button className="btn btn-primary" style={{ padding: '7px 14px', fontSize: '0.86rem' }} onClick={checkMissionTask2}>
-                      ✓ Check Task 2
-                    </button>
-                  </div>
-                )}
-
-                {/* Task 3: Identify Intersection from Displayed Venn Diagram */}
-                {taskIdx === 2 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', alignItems: 'center' }}>
-                    <IntersectionDiagram
-                      diagramData={{
-                        mode: 'venn',
-                        labelA: '🎵 Music (B)',
-                        labelB: '🎨 Art (C)',
-                        onlyA: 'Karan',
-                        both: 'Sneha, Tara',
-                        onlyB: 'Kabir, Diya',
-                        highlight: 'both',
-                        caption: 'IDENTIFY B ∩ C'
-                      }}
+                      diagramData={{ mode: 'venn', labelA: 'Red (A)', labelB: 'Round (B)', onlyA: 'car', both: 'apple', onlyB: 'clock', highlight: 'both', caption: 'WHICH NOTATION MATCHES THE GOLD REGION?' }}
                       size={180}
                     />
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, width: '100%' }}>
-                      {['{Sneha, Tara}', '{Karan}', '{Kabir, Diya}', '{Karan, Sneha}'].map((opt, idx) => (
+                      {['A ∪ B', 'A ∩ B', 'A \\ B', 'A ∩ ∅'].map((opt, idx) => (
                         <button
                           key={opt}
-                          className={`chip-btn ${task3Selected === idx ? 'active' : ''}`}
-                          style={{ padding: '7px 10px', fontSize: '0.82rem' }}
-                          onClick={() => checkMissionTask3(idx)}
+                          className={`chip-btn ${puz3Choice === idx ? 'active' : ''}`}
+                          onClick={() => {
+                            setPuz3Choice(idx);
+                            setPuzStatus(prev => ({
+                              ...prev,
+                              2: idx === 1
+                                ? { ok: true, msg: "Spot on! The shaded overlap represents A ∩ B." }
+                                : { ok: false, msg: "Remember: ∩ is the symbol for Intersection!" }
+                            }));
+                          }}
                         >{opt}</button>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {/* Task 4: Three-Set Intersection Challenge */}
-                {taskIdx === 3 && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', alignItems: 'center' }}>
+                {/* Puzzle 4: Empty Intersection */}
+                {puzIdx === 3 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
                     <IntersectionDiagram
-                      diagramData={{
-                        mode: 'venn3',
-                        labelA: 'Dance (A)',
-                        labelB: 'Music (B)',
-                        labelC: 'Art (C)',
-                        onlyA: 'Riya',
-                        onlyB: 'Karan',
-                        onlyC: 'Kabir',
-                        ab: 'Aman',
-                        ac: '∅',
-                        bc: 'Sneha',
-                        abc: 'Priya',
-                        caption: 'WHICH STUDENT IS IN A ∩ B ∩ C?'
-                      }}
-                      size={185}
+                      diagramData={{ mode: 'venn_disjoint', labelA: 'A {1, 3}', labelB: 'B {2, 4}', itemsA: '1, 3', itemsB: '2, 4' }}
+                      size={180}
                     />
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, width: '100%' }}>
-                      {['{Aman}', '{Priya}', '{Sneha}', '{Riya, Karan}'].map((opt, idx) => (
+                      {['{1, 2, 3, 4}', '∅ (Empty set)', '{0}', '{1, 4}'].map((opt, idx) => (
                         <button
                           key={opt}
-                          className={`chip-btn ${task4Selected === idx ? 'active' : ''}`}
-                          style={{ padding: '7px 10px', fontSize: '0.82rem' }}
-                          onClick={() => checkMissionTask4(idx)}
+                          className={`chip-btn ${puz4Choice === idx ? 'active' : ''}`}
+                          onClick={() => {
+                            setPuz4Choice(idx);
+                            setPuzStatus(prev => ({
+                              ...prev,
+                              3: idx === 1
+                                ? { ok: true, msg: "Correct! Disjoint sets share nothing, so A ∩ B = ∅." }
+                                : { ok: false, msg: "Look at the separated circles — no elements overlap!" }
+                            }));
+                          }}
                         >{opt}</button>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {taskStatus[taskIdx] && (
-                  <FeedbackBanner feedback={{ success: taskStatus[taskIdx].ok, text: taskStatus[taskIdx].msg }} />
+                {/* Puzzle 5: Three-Set Challenge */}
+                {puzIdx === 4 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
+                    <IntersectionDiagram
+                      diagramData={{ mode: 'venn3', labelA: 'Red (A)', labelB: 'Round (B)', labelC: 'Small (C)', onlyA: 'Car', onlyB: 'Clock', onlyC: 'Key', ab: 'Big Ball', ac: 'Gem', bc: 'Coin', abc: 'Marble', caption: 'FIND A ∩ B ∩ C' }}
+                      size={180}
+                    />
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, width: '100%' }}>
+                      {['{Key}', '{Red Gem}', '{Red Marble}', '{Big Ball}'].map((opt, idx) => (
+                        <button
+                          key={opt}
+                          className={`chip-btn ${puz5Choice === idx ? 'active' : ''}`}
+                          onClick={() => {
+                            setPuz5Choice(idx);
+                            setPuzStatus(prev => ({
+                              ...prev,
+                              4: idx === 2
+                                ? { ok: true, msg: "Bravo! Red Marble is Red, Round, AND Small → A ∩ B ∩ C!" }
+                                : { ok: false, msg: "Pick the item sitting right inside all three circles." }
+                            }));
+                          }}
+                        >{opt}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <button className="btn btn-secondary" style={{ padding: '5px 12px', fontSize: '0.8rem' }} onClick={() => setPuzHint(h => !h)}>
+                    💡 Robo Hint
+                  </button>
+                </div>
+                <HintPanel hint={PuzHints[puzIdx]} visible={puzHint} />
+                {puzStatus[puzIdx] && (
+                  <FeedbackBanner feedback={{ success: puzStatus[puzIdx].ok, text: puzStatus[puzIdx].msg }} />
                 )}
               </div>
             )}
 
-            {/* Scene 6 Visual (Celebration) */}
-            {sceneIdx === 5 && (
+            {/* CHAPTER 9: Final Treasure Celebration */}
+            {chIdx === 8 && (
               <div className="visual-graphic-container" style={{ padding: 6 }}>
-                <StorySceneVisual scene="fest_complete" />
+                <MuseumSceneArt scene="final" />
               </div>
             )}
           </div>
 
-          {/* ==================== RIGHT STORY NARRATIVE & REVISION CARD ==================== */}
+          {/* ==================== RIGHT DIALOGUE & SUMMARY CARD ==================== */}
           <div className="story-text-card">
-            <h3 className="story-title" style={{ color: '#ffd54f' }}>{scene.title}</h3>
+            <h3 className="story-title" style={{ color: '#ffd54f' }}>{chapter.title}</h3>
 
-            <div className="story-dialog-box">
-              <p className="story-body-text">{scene.body}</p>
+            <div className="story-dialog-box" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {chapter.dialogue.map((line, i) => (
+                <p key={i} className="story-body-text" style={{ margin: 0 }}>
+                  <strong style={{ color: line.speaker === 'Leo' ? '#38bdf8' : '#ffd54f' }}>{line.speaker}:</strong>{' '}
+                  {line.text}
+                </p>
+              ))}
             </div>
 
-            {sceneIdx === 5 ? (
+            {chIdx === 8 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  <div style={{ background: 'rgba(0,230,118,0.12)', border: '1px solid rgba(0,230,118,0.4)', borderRadius: 12, padding: '10px 12px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#00e676' }}>{missionSolvedCount} / 4</div>
-                    <div style={{ fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 700 }}>Mission Correct Answers</div>
+                  <div style={{ background: 'rgba(0,230,118,0.12)', border: '1px solid rgba(0,230,118,0.4)', borderRadius: 12, padding: '8px 12px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#00e676' }}>{puzzleScore} / 5</div>
+                    <div style={{ fontSize: '0.76rem', color: '#cbd5e1', fontWeight: 700 }}>Challenge Puzzles Solved</div>
                   </div>
-                  <div style={{ background: 'rgba(250,204,21,0.12)', border: '1px solid rgba(250,204,21,0.4)', borderRadius: 12, padding: '10px 12px', textAlign: 'center' }}>
-                    <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#ffd54f' }}>{Math.round((missionSolvedCount / 4) * 100)}%</div>
-                    <div style={{ fontSize: '0.78rem', color: '#cbd5e1', fontWeight: 700 }}>Festival Score</div>
+                  <div style={{ background: 'rgba(250,204,21,0.12)', border: '1px solid rgba(250,204,21,0.4)', borderRadius: 12, padding: '8px 12px', textAlign: 'center' }}>
+                    <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#ffd54f' }}>🏆 Treasure Master</div>
+                    <div style={{ fontSize: '0.76rem', color: '#cbd5e1', fontWeight: 700 }}>Completion Badge</div>
                   </div>
                 </div>
 
-                <div style={{ background: 'rgba(0,0,0,0.28)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 12, padding: '10px 14px', fontSize: '0.86rem', color: '#e2e8f0', lineHeight: 1.55 }}>
-                  <strong style={{ color: '#00e5ff' }}>What You Learned &amp; Notation Revision:</strong>
-                  <div>• <strong>A ∩ B</strong>: elements common to BOTH A and B</div>
-                  <div>• <strong>A ∩ B ∩ C</strong>: elements common to ALL THREE sets</div>
-                  <div>• <strong>n(A ∩ B)</strong>: number of elements in the intersection</div>
-                  <div>• <strong>∅</strong>: empty intersection when sets share nothing</div>
+                <div style={{ background: 'rgba(0,0,0,0.28)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 12, padding: '10px 14px', fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5 }}>
+                  <strong style={{ color: '#00e5ff' }}>Complete Museum Summary:</strong>
+                  <div>• <strong>Set:</strong> Well-defined collection of distinct objects (e.g., Red objects A)</div>
+                  <div>• <strong>Intersection (∩):</strong> Elements common to BOTH sets (A ∩ B = &#123;apple, ball&#125;)</div>
+                  <div>• <strong>Empty Intersection (∅):</strong> Zero common elements (Disjoint sets)</div>
+                  <div>• <strong>Three Sets (A ∩ B ∩ C):</strong> Elements common to ALL three sets</div>
                 </div>
               </div>
-            ) : (
-              <div
-                style={{
-                  background: 'rgba(255, 193, 7, 0.1)',
-                  border: '1.5px solid rgba(255, 193, 7, 0.5)',
-                  borderRadius: 14,
-                  padding: '11px 16px',
-                  textAlign: 'center',
-                  color: '#ffd54f',
-                  fontWeight: 800,
-                  fontSize: '0.94rem'
-                }}
-              >
-                {scene.quote}
-              </div>
-            )}
+            ) : null}
 
-            {/* White Companion Speech Bubble with Voice Button */}
+            {/* Robo Companion Feedback Pill */}
             <div
               style={{
                 background: '#ffffff',
@@ -686,18 +964,18 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <RoboMascot mood={sceneIdx === 5 ? 'celebrating' : 'curious'} size="small" />
-                <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>{scene.mascotLine}</span>
+                <RoboMascot mood={chIdx === 8 ? 'celebrating' : 'curious'} size="small" />
+                <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>{chapter.roboLine}</span>
               </div>
 
               <button
                 type="button"
-                onClick={replayVoice}
+                onClick={replayAudio}
                 disabled={muted}
-                title="Listen to Scene Narration"
+                title="Listen to Narration"
                 style={{
-                  width: 36,
-                  height: 36,
+                  width: 34,
+                  height: 34,
                   borderRadius: '50%',
                   border: 'none',
                   background: '#2e1a6b',
@@ -706,17 +984,16 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  flexShrink: 0,
-                  fontSize: '1rem'
+                  flexShrink: 0
                 }}
               >
                 🔊
               </button>
             </div>
 
-            {sceneIdx === 5 && wonderVote && (
-              <div style={{ fontSize: '0.84rem', color: '#86efac', fontWeight: 700, textAlign: 'center' }}>
-                ✓ Great detective instinct from Wonder! Step into the Interactive Lab next.
+            {chIdx === 8 && wonderVote && (
+              <div style={{ fontSize: '0.82rem', color: '#86efac', fontWeight: 700, textAlign: 'center' }}>
+                ✓ Your Wonder prediction + Museum Detective adventure are complete!
               </div>
             )}
 
@@ -724,14 +1001,14 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
               <button
                 className="btn btn-secondary"
                 onClick={goPrev}
-                disabled={sceneIdx === 0}
-                style={{ opacity: sceneIdx === 0 ? 0.5 : 1 }}
+                disabled={chIdx === 0}
+                style={{ opacity: chIdx === 0 ? 0.5 : 1 }}
               >
                 <span>←</span>
                 <span>Prev</span>
               </button>
               <button className="btn btn-primary" onClick={goNext}>
-                <span>{scene.cta}</span>
+                <span>{chapter.cta}</span>
               </button>
             </div>
           </div>
