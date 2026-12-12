@@ -58,6 +58,16 @@ export const phrases = [
     style: "celebration"
   },
   {
+    key: "story_5",
+    text: "When we draw Set A and Set B as overlapping circles, common elements sit in the middle overlap A intersect B, while single-club members stay outside!",
+    style: "emphasis"
+  },
+  {
+    key: "story_6",
+    text: "If two sets share zero elements, they are disjoint and their intersection is the empty set. If every item of A is inside B, then A intersect B equals A!",
+    style: "statement"
+  },
+  {
     key: "sim_1",
     text: "Explore our interactive Venn diagrams in Station 1 to highlight Set A, Set B, and their common region A intersect B!",
     style: "encouragement"

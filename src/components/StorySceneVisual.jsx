@@ -1,147 +1,231 @@
 import React from 'react';
 
-export function StorySceneVisual({ scene }) {
-  if (scene === 'sports') {
-    return (
-      <svg viewBox="0 0 320 260" width="100%" height="100%" aria-label="School Sports Day: Cricket and Football">
-        <defs>
-          <linearGradient id="skySports" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1e3a8a" />
-            <stop offset="100%" stopColor="#0f172a" />
-          </linearGradient>
-        </defs>
-        <rect width="320" height="260" fill="url(#skySports)" />
-        {/* Field */}
-        <rect x="0" y="168" width="320" height="92" fill="#166534" />
-        <line x1="160" y1="168" x2="160" y2="260" stroke="rgba(255,255,255,0.22)" strokeWidth="2" strokeDasharray="5 4" />
-
-        {/* Left: Cricket Zone */}
-        <circle cx="82" cy="112" r="58" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="2.5" />
-        {/* Stumps */}
-        <line x1="50" y1="138" x2="50" y2="176" stroke="#fde68a" strokeWidth="3.5" strokeLinecap="round" />
-        <line x1="58" y1="138" x2="58" y2="176" stroke="#fde68a" strokeWidth="3.5" strokeLinecap="round" />
-        <line x1="66" y1="138" x2="66" y2="176" stroke="#fde68a" strokeWidth="3.5" strokeLinecap="round" />
-        <line x1="48" y1="138" x2="68" y2="138" stroke="#f59e0b" strokeWidth="3" />
-        {/* Cricket Bat & Red Ball */}
-        <g transform="translate(94, 96) rotate(22)">
-          <rect x="-4" y="-34" width="8" height="24" rx="3" fill="#0ea5e9" />
-          <rect x="-9" y="-10" width="18" height="44" rx="4" fill="#fbbf24" stroke="#92400e" strokeWidth="2" />
+function StudentAvatar({ x, y, name, shirt = '#38bdf8', hair = '#1e293b', isGirl = false, badge = null }) {
+  return (
+    <g transform={`translate(${x}, ${y})`}>
+      {/* Hair / Pigtails */}
+      {isGirl && (
+        <>
+          <circle cx="-16" cy="-14" r="6" fill={hair} />
+          <circle cx="16" cy="-14" r="6" fill={hair} />
+          <circle cx="-13" cy="-14" r="2.2" fill="#facc15" />
+          <circle cx="13" cy="-14" r="2.2" fill="#facc15" />
+        </>
+      )}
+      {/* Body */}
+      <rect x="-14" y="2" width="28" height="24" rx="8" fill={shirt} stroke="#ffffff" strokeWidth="2" />
+      {/* Head */}
+      <circle cx="0" cy="-14" r="14" fill="#fde68a" stroke="#475569" strokeWidth="1.5" />
+      <path d="M -13 -18 Q 0 -30 13 -18 Q 7 -23 0 -22 Q -7 -23 -13 -18 Z" fill={hair} />
+      {/* Eyes & Smile */}
+      <circle cx="-5" cy="-13" r="2" fill="#0f172a" />
+      <circle cx="5" cy="-13" r="2" fill="#0f172a" />
+      <path d="M -4 -7 Q 0 -3 4 -7" stroke="#0f172a" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      {/* Legs */}
+      <rect x="-9" y="26" width="6" height="8" rx="3" fill="#334155" />
+      <rect x="3" y="26" width="6" height="8" rx="3" fill="#334155" />
+      {/* Name Pill */}
+      <rect x="-26" y="36" width="52" height="17" rx="8.5" fill="#ffffff" stroke={shirt} strokeWidth="2" />
+      <text x="0" y="48" fill="#0f172a" fontSize="10" fontWeight="900" textAnchor="middle">{name}</text>
+      {badge && (
+        <g transform="translate(0, 14)">
+          <rect x="-18" y="-8" width="36" height="15" rx="6" fill="#ffffff" />
+          <text x="0" y="3" fill="#0f172a" fontSize="8.5" fontWeight="900" textAnchor="middle">{badge}</text>
         </g>
-        <circle cx="116" cy="136" r="9" fill="#ef4444" stroke="#fecaca" strokeWidth="1.5" />
-        <text x="82" y="42" fill="#38bdf8" fontSize="13" fontWeight="900" textAnchor="middle">🏏 CRICKET (A)</text>
+      )}
+    </g>
+  );
+}
 
-        {/* Right: Football Zone */}
-        <circle cx="238" cy="112" r="58" fill="rgba(192,132,252,0.16)" stroke="#c084fc" strokeWidth="2.5" />
-        {/* Goal Net */}
-        <rect x="218" y="132" width="52" height="40" fill="rgba(255,255,255,0.06)" stroke="#e2e8f0" strokeWidth="2.5" />
-        <line x1="231" y1="132" x2="231" y2="172" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
-        <line x1="244" y1="132" x2="244" y2="172" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
-        <line x1="257" y1="132" x2="257" y2="172" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
-        {/* Football */}
-        <circle cx="212" cy="158" r="14" fill="#f8fafc" stroke="#1e293b" strokeWidth="2" />
-        <polygon points="212,150 218,155 216,162 208,162 206,155" fill="#1e293b" />
-        <text x="238" y="42" fill="#c084fc" fontSize="13" fontWeight="900" textAnchor="middle">⚽ FOOTBALL (B)</text>
+function DayBackdrop({ tag = "School Activity Day" }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id="storySky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#93c5fd" />
+          <stop offset="68%" stopColor="#e0f2fe" />
+          <stop offset="100%" stopColor="#bae6fd" />
+        </linearGradient>
+        <linearGradient id="storyMeadow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#86efac" />
+          <stop offset="100%" stopColor="#22c55e" />
+        </linearGradient>
+      </defs>
+      <rect width="340" height="250" rx="16" fill="url(#storySky)" />
+      {/* Sun & Clouds */}
+      <circle cx="294" cy="40" r="24" fill="#fde047" opacity="0.9" />
+      <circle cx="294" cy="40" r="32" fill="#fef08a" opacity="0.35" />
+      <ellipse cx="145" cy="42" rx="22" ry="11" fill="#ffffff" opacity="0.92" />
+      <ellipse cx="160" cy="45" rx="16" ry="9" fill="#ffffff" opacity="0.92" />
+      <ellipse cx="235" cy="34" rx="18" ry="9" fill="#ffffff" opacity="0.88" />
+      {/* Meadow Hills */}
+      <path d="M 0 175 Q 90 155 180 172 T 340 168 L 340 250 L 0 250 Z" fill="#a7f3d0" opacity="0.7" />
+      <path d="M 0 185 Q 110 170 220 184 T 340 178 L 340 250 L 0 250 Z" fill="url(#storyMeadow)" />
+      {/* Top Location Pill */}
+      <rect x="14" y="12" width="142" height="24" rx="12" fill="#ffffff" stroke="#a855f7" strokeWidth="1.8" />
+      <text x="85" y="28" fill="#5b21b6" fontSize="10.5" fontWeight="900" textAnchor="middle">{tag}</text>
+    </>
+  );
+}
 
-        {/* Center Overlap Badge */}
-        <rect x="96" y="192" width="128" height="46" rx="14" fill="rgba(15,23,42,0.92)" stroke="#facc15" strokeWidth="2.5" />
-        <text x="160" y="212" fill="#facc15" fontSize="11.5" fontWeight="900" textAnchor="middle">BOTH CLUBS (A ∩ B)</text>
-        <text x="160" y="229" fill="#ffffff" fontSize="13" fontWeight="900" textAnchor="middle">Priya &amp; Aman</text>
+export function StorySceneVisual({ scene }) {
+  // Panel 1: Meet the Clubs (Cricket A & Football B)
+  if (scene === 'clubs_intro') {
+    return (
+      <svg viewBox="0 0 340 250" width="100%" height="100%" aria-label="Meet the Cricket and Football Clubs">
+        <DayBackdrop tag="🏫 School Activity Fair" />
+        {/* Speech Bubble */}
+        <rect x="86" y="46" width="186" height="44" rx="14" fill="#ffffff" stroke="#f59e0b" strokeWidth="2.2" />
+        <text x="179" y="64" fill="#b45309" fontSize="10" fontWeight="900" textAnchor="middle">🏏 Cricket  &amp;  ⚽ Football</text>
+        <text x="179" y="80" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">"Who loves BOTH sports?"</text>
+
+        {/* Left Sign */}
+        <rect x="18" y="102" width="106" height="24" rx="10" fill="#0284c7" />
+        <text x="71" y="118" fill="#ffffff" fontSize="10" fontWeight="900" textAnchor="middle">Set A · Cricket</text>
+
+        {/* Right Sign */}
+        <rect x="216" y="102" width="106" height="24" rx="10" fill="#7e22ce" />
+        <text x="269" y="118" fill="#ffffff" fontSize="10" fontWeight="900" textAnchor="middle">Set B · Football</text>
+
+        <StudentAvatar x={52} y={168} name="Rahul" shirt="#0ea5e9" badge="🏏" />
+        <StudentAvatar x={136} y={168} name="Priya" shirt="#f59e0b" hair="#312e81" isGirl badge="🏏+⚽" />
+        <StudentAvatar x={204} y={168} name="Aman" shirt="#f59e0b" badge="🏏+⚽" />
+        <StudentAvatar x={288} y={168} name="Riya" shirt="#9333ea" hair="#1e293b" isGirl badge="⚽" />
       </svg>
     );
   }
 
+  // Panel 2: Circles Overlap -> Common Elements A ∩ B
+  if (scene === 'venn_concept') {
+    return (
+      <svg viewBox="0 0 340 250" width="100%" height="100%" aria-label="How two circles overlap at A intersect B">
+        <DayBackdrop tag="🔮 Overlap = Common" />
+        <rect x="74" y="44" width="192" height="36" rx="12" fill="#ffffff" stroke="#0ea5e9" strokeWidth="2" />
+        <text x="170" y="60" fill="#0369a1" fontSize="10.5" fontWeight="900" textAnchor="middle">In BOTH Set A and Set B:</text>
+        <text x="170" y="74" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">A ∩ B = &#123;Priya, Aman&#125;</text>
+
+        {/* Overlapping Circles */}
+        <circle cx="122" cy="154" r="64" fill="rgba(14,165,233,0.28)" stroke="#0284c7" strokeWidth="3" />
+        <circle cx="218" cy="154" r="64" fill="rgba(147,51,234,0.26)" stroke="#7e22ce" strokeWidth="3" />
+        <path d="M 170 100.8 A 64 64 0 0 1 170 207.2 A 64 64 0 0 1 170 100.8 Z" fill="rgba(250,204,21,0.72)" stroke="#d97706" strokeWidth="3" />
+
+        <text x="86" y="130" fill="#0c4a6e" fontSize="11" fontWeight="900" textAnchor="middle">Cricket Only</text>
+        <text x="86" y="152" fill="#0f172a" fontSize="11.5" fontWeight="800" textAnchor="middle">Rahul</text>
+        <text x="86" y="169" fill="#0f172a" fontSize="11.5" fontWeight="800" textAnchor="middle">Sneha</text>
+
+        <text x="170" y="134" fill="#92400e" fontSize="10.5" fontWeight="900" textAnchor="middle">A ∩ B</text>
+        <text x="170" y="155" fill="#0f172a" fontSize="12.5" fontWeight="900" textAnchor="middle">Priya</text>
+        <text x="170" y="173" fill="#0f172a" fontSize="12.5" fontWeight="900" textAnchor="middle">Aman</text>
+
+        <text x="254" y="130" fill="#581c87" fontSize="11" fontWeight="900" textAnchor="middle">Football Only</text>
+        <text x="254" y="152" fill="#0f172a" fontSize="11.5" fontWeight="800" textAnchor="middle">Riya</text>
+        <text x="254" y="169" fill="#0f172a" fontSize="11.5" fontWeight="800" textAnchor="middle">Karan</text>
+      </svg>
+    );
+  }
+
+  // Panel 3: Canteen Food Story (Pizza ∩ Burgers)
   if (scene === 'food') {
     return (
-      <svg viewBox="0 0 320 260" width="100%" height="100%" aria-label="Favourite Food: Pizza and Burgers">
-        <rect width="320" height="260" fill="#1e1b4b" />
-        {/* Table */}
-        <rect x="18" y="174" width="284" height="22" rx="8" fill="#78350f" stroke="#b45309" strokeWidth="2" />
+      <svg viewBox="0 0 340 250" width="100%" height="100%" aria-label="Favourite Food: Pizza and Burgers">
+        <DayBackdrop tag="🍽️ School Canteen" />
+        <rect x="68" y="44" width="204" height="36" rx="12" fill="#ffffff" stroke="#ea580c" strokeWidth="2" />
+        <text x="170" y="60" fill="#c2410c" fontSize="10.5" fontWeight="900" textAnchor="middle">🍕 Pizza  ∩  🍔 Burgers</text>
+        <text x="170" y="74" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">Kabir &amp; Tanya love BOTH!</text>
 
-        {/* Left: Pizza */}
-        <circle cx="84" cy="108" r="56" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeWidth="2.5" />
-        <polygon points="84,72 118,136 50,136" fill="#facc15" stroke="#ea580c" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M 48 134 Q 84 146 120 134" fill="none" stroke="#d97706" strokeWidth="7" strokeLinecap="round" />
-        <circle cx="84" cy="106" r="5" fill="#dc2626" />
-        <circle cx="72" cy="122" r="4.5" fill="#dc2626" />
-        <circle cx="96" cy="122" r="4.5" fill="#16a34a" />
-        <text x="84" y="38" fill="#38bdf8" fontSize="13" fontWeight="900" textAnchor="middle">🍕 PIZZA (A)</text>
+        {/* Left Tray: Pizza */}
+        <rect x="24" y="96" width="84" height="58" rx="14" fill="rgba(255,255,255,0.9)" stroke="#0284c7" strokeWidth="2.4" />
+        <polygon points="66,104 88,140 44,140" fill="#facc15" stroke="#ea580c" strokeWidth="2.5" />
+        <circle cx="66" cy="124" r="3.5" fill="#dc2626" />
+        <circle cx="59" cy="133" r="3" fill="#16a34a" />
+        <text x="66" y="150" fill="#0369a1" fontSize="9.5" fontWeight="900" textAnchor="middle">Aarav, Meera</text>
 
-        {/* Right: Burger */}
-        <circle cx="236" cy="108" r="56" fill="rgba(192,132,252,0.14)" stroke="#c084fc" strokeWidth="2.5" />
-        <path d="M 204 102 Q 236 74 268 102 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="2" />
-        <rect x="200" y="104" width="72" height="7" rx="3" fill="#22c55e" />
-        <rect x="202" y="112" width="68" height="10" rx="4" fill="#78350f" />
-        <rect x="206" y="110" width="60" height="4" rx="2" fill="#facc15" />
-        <rect x="204" y="123" width="64" height="11" rx="5" fill="#d97706" />
-        <text x="236" y="38" fill="#c084fc" fontSize="13" fontWeight="900" textAnchor="middle">🍔 BURGER (B)</text>
+        {/* Right Tray: Burger */}
+        <rect x="232" y="96" width="84" height="58" rx="14" fill="rgba(255,255,255,0.9)" stroke="#7e22ce" strokeWidth="2.4" />
+        <path d="M 252 122 Q 274 102 296 122 Z" fill="#f59e0b" />
+        <rect x="250" y="123" width="48" height="5" rx="2" fill="#22c55e" />
+        <rect x="252" y="129" width="44" height="8" rx="3" fill="#78350f" />
+        <text x="274" y="150" fill="#6b21a8" fontSize="9.5" fontWeight="900" textAnchor="middle">Dev, Nisha</text>
 
-        {/* Center Overlap Badge */}
-        <rect x="94" y="204" width="132" height="44" rx="14" fill="rgba(15,23,42,0.92)" stroke="#facc15" strokeWidth="2.5" />
-        <text x="160" y="222" fill="#facc15" fontSize="11.5" fontWeight="900" textAnchor="middle">LIKE BOTH (A ∩ B)</text>
-        <text x="160" y="239" fill="#ffffff" fontSize="13" fontWeight="900" textAnchor="middle">Kabir &amp; Tanya</text>
+        {/* Center Shared Students */}
+        <StudentAvatar x={138} y={168} name="Kabir" shirt="#f59e0b" badge="🍕+🍔" />
+        <StudentAvatar x={202} y={168} name="Tanya" shirt="#f59e0b" hair="#312e81" isGirl badge="🍕+🍔" />
       </svg>
     );
   }
 
+  // Panel 4: School Library (Storybooks ∩ Comics)
   if (scene === 'library') {
     return (
-      <svg viewBox="0 0 320 260" width="100%" height="100%" aria-label="School Library: Storybooks and Comics">
-        <rect width="320" height="260" fill="#172554" />
-        {/* Library Shelves */}
-        <rect x="20" y="168" width="280" height="12" rx="4" fill="#92400e" />
+      <svg viewBox="0 0 340 250" width="100%" height="100%" aria-label="School Library: Storybooks and Comics">
+        <DayBackdrop tag="📚 School Library" />
+        <rect x="66" y="44" width="208" height="36" rx="12" fill="#ffffff" stroke="#0d9488" strokeWidth="2" />
+        <text x="170" y="60" fill="#0f766e" fontSize="10.5" fontWeight="900" textAnchor="middle">📖 Storybooks  ∩  💥 Comics</text>
+        <text x="170" y="74" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">Vivaan &amp; Diya read BOTH!</text>
 
-        {/* Left: Storybooks */}
-        <circle cx="84" cy="108" r="56" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeWidth="2.5" />
-        <rect x="52" y="96" width="16" height="48" rx="2" fill="#0284c7" stroke="#bae6fd" strokeWidth="1.5" />
-        <rect x="70" y="88" width="18" height="56" rx="2" fill="#2563eb" stroke="#bae6fd" strokeWidth="1.5" />
-        <rect x="90" y="94" width="16" height="50" rx="2" fill="#0d9488" stroke="#99f6e4" strokeWidth="1.5" />
-        <text x="84" y="38" fill="#38bdf8" fontSize="12.5" fontWeight="900" textAnchor="middle">📖 STORYBOOKS (A)</text>
+        {/* Left Shelf: Storybooks */}
+        <rect x="22" y="96" width="88" height="58" rx="14" fill="rgba(255,255,255,0.9)" stroke="#0284c7" strokeWidth="2.4" />
+        <rect x="38" y="106" width="13" height="30" rx="2" fill="#0284c7" />
+        <rect x="54" y="102" width="14" height="34" rx="2" fill="#2563eb" />
+        <rect x="71" y="106" width="13" height="30" rx="2" fill="#0d9488" />
+        <text x="66" y="149" fill="#0369a1" fontSize="9.5" fontWeight="900" textAnchor="middle">Sana, Rohan</text>
 
-        {/* Right: Comics */}
-        <circle cx="236" cy="108" r="56" fill="rgba(192,132,252,0.14)" stroke="#c084fc" strokeWidth="2.5" />
-        <rect x="208" y="84" width="56" height="58" rx="4" fill="#faf5ff" stroke="#a855f7" strokeWidth="2.5" />
-        <rect x="214" y="90" width="20" height="20" rx="2" fill="#facc15" />
-        <rect x="238" y="90" width="20" height="20" rx="2" fill="#38bdf8" />
-        <rect x="214" y="114" width="44" height="22" rx="2" fill="#f43f5e" />
-        <polygon points="236,117 240,124 247,125 241,130 243,136 236,133 229,136 231,130 225,125 232,124" fill="#fef08a" />
-        <text x="236" y="38" fill="#c084fc" fontSize="12.5" fontWeight="900" textAnchor="middle">💥 COMICS (B)</text>
+        {/* Right Shelf: Comics */}
+        <rect x="230" y="96" width="88" height="58" rx="14" fill="rgba(255,255,255,0.9)" stroke="#7e22ce" strokeWidth="2.4" />
+        <rect x="256" y="102" width="36" height="34" rx="4" fill="#faf5ff" stroke="#a855f7" strokeWidth="2" />
+        <polygon points="274,107 277,114 284,115 279,120 280,127 274,123 268,127 269,120 264,115 271,114" fill="#facc15" />
+        <text x="274" y="149" fill="#6b21a8" fontSize="9.5" fontWeight="900" textAnchor="middle">Arjun, Ira</text>
 
-        {/* Center Overlap Badge */}
-        <rect x="94" y="198" width="132" height="46" rx="14" fill="rgba(15,23,42,0.92)" stroke="#facc15" strokeWidth="2.5" />
-        <text x="160" y="217" fill="#facc15" fontSize="11.5" fontWeight="900" textAnchor="middle">READ BOTH (A ∩ B)</text>
-        <text x="160" y="235" fill="#ffffff" fontSize="13" fontWeight="900" textAnchor="middle">Vivaan &amp; Diya</text>
+        <StudentAvatar x={138} y={168} name="Vivaan" shirt="#10b981" badge="📖+💥" />
+        <StudentAvatar x={202} y={168} name="Diya" shirt="#10b981" hair="#1e293b" isGirl badge="📖+💥" />
       </svg>
     );
   }
 
-  // Music & Dance Club
+  // Panel 5: Special Cases (Disjoint ∅ vs Subset A ⊂ B)
+  if (scene === 'special_cases') {
+    return (
+      <svg viewBox="0 0 340 250" width="100%" height="100%" aria-label="Disjoint Sets and Subsets">
+        <DayBackdrop tag="✨ Special Cases" />
+        {/* Left Card: Disjoint */}
+        <rect x="18" y="48" width="144" height="148" rx="16" fill="rgba(255,255,255,0.94)" stroke="#f43f5e" strokeWidth="2.2" />
+        <text x="90" y="68" fill="#be123c" fontSize="11" fontWeight="900" textAnchor="middle">Disjoint Sets (∅)</text>
+        <circle cx="56" cy="118" r="28" fill="rgba(14,165,233,0.22)" stroke="#0284c7" strokeWidth="2.2" />
+        <circle cx="124" cy="118" r="28" fill="rgba(147,51,234,0.22)" stroke="#7e22ce" strokeWidth="2.2" />
+        <text x="56" y="122" fill="#0f172a" fontSize="10" fontWeight="800" textAnchor="middle">1, 3, 5</text>
+        <text x="124" y="122" fill="#0f172a" fontSize="10" fontWeight="800" textAnchor="middle">2, 4, 6</text>
+        <text x="90" y="168" fill="#e11d48" fontSize="11" fontWeight="900" textAnchor="middle">No Overlap → ∅</text>
+        <text x="90" y="184" fill="#475569" fontSize="9.5" fontWeight="700" textAnchor="middle">Zero shared items</text>
+
+        {/* Right Card: Subset */}
+        <rect x="178" y="48" width="144" height="148" rx="16" fill="rgba(255,255,255,0.94)" stroke="#eab308" strokeWidth="2.2" />
+        <text x="250" y="68" fill="#a16207" fontSize="11" fontWeight="900" textAnchor="middle">Subset (A ⊂ B)</text>
+        <circle cx="250" cy="120" r="42" fill="rgba(147,51,234,0.18)" stroke="#7e22ce" strokeWidth="2.2" />
+        <circle cx="250" cy="126" r="24" fill="rgba(250,204,21,0.45)" stroke="#d97706" strokeWidth="2.2" />
+        <text x="250" y="92" fill="#6b21a8" fontSize="9.5" fontWeight="900" textAnchor="middle">B: 2,4,6,8</text>
+        <text x="250" y="130" fill="#0f172a" fontSize="10" fontWeight="900" textAnchor="middle">A: 2, 4</text>
+        <text x="250" y="176" fill="#b45309" fontSize="10.5" fontWeight="900" textAnchor="middle">A ∩ B = A</text>
+      </svg>
+    );
+  }
+
+  // Panel 6: Music & Dance Counting Formula n(A ∩ B)
   return (
-    <svg viewBox="0 0 320 260" width="100%" height="100%" aria-label="Music and Dance Club">
-      <rect width="320" height="260" fill="#1e1b4b" />
-      {/* Stage Floor */}
-      <ellipse cx="160" cy="184" rx="134" ry="20" fill="rgba(250,204,21,0.14)" stroke="rgba(250,204,21,0.4)" strokeWidth="2" />
+    <svg viewBox="0 0 340 250" width="100%" height="100%" aria-label="Music and Dance Counting Overlap">
+      <DayBackdrop tag="🎵 Music &amp; Dance Club" />
+      <rect x="52" y="44" width="236" height="44" rx="14" fill="#ffffff" stroke="#16a34a" strokeWidth="2.2" />
+      <text x="170" y="62" fill="#15803d" fontSize="10.5" fontWeight="900" textAnchor="middle">Class of 30 · 3 in Neither → 27 in Clubs</text>
+      <text x="170" y="79" fill="#0f172a" fontSize="11.5" fontWeight="900" textAnchor="middle">18 Music + 15 Dance − 27 = 6 in BOTH!</text>
 
-      {/* Left: Music */}
-      <circle cx="84" cy="108" r="56" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeWidth="2.5" />
-      <text x="64" y="96" fill="#38bdf8" fontSize="26" fontWeight="900">♪</text>
-      <text x="96" y="122" fill="#bae6fd" fontSize="28" fontWeight="900">♫</text>
-      <rect x="56" y="126" width="56" height="18" rx="3" fill="#ffffff" stroke="#0284c7" strokeWidth="2" />
-      <rect x="64" y="126" width="5" height="11" fill="#0f172a" />
-      <rect x="75" y="126" width="5" height="11" fill="#0f172a" />
-      <rect x="92" y="126" width="5" height="11" fill="#0f172a" />
-      <text x="84" y="38" fill="#38bdf8" fontSize="13" fontWeight="900" textAnchor="middle">🎵 MUSIC (A)</text>
+      {/* Formula Steps Box */}
+      <rect x="34" y="102" width="272" height="62" rx="14" fill="rgba(255,255,255,0.92)" stroke="#0ea5e9" strokeWidth="2" />
+      <text x="86" y="124" fill="#0369a1" fontSize="11" fontWeight="900" textAnchor="middle">🎵 Music: 18</text>
+      <text x="170" y="124" fill="#b45309" fontSize="12" fontWeight="900" textAnchor="middle">A ∩ B = 6</text>
+      <text x="254" y="124" fill="#7e22ce" fontSize="11" fontWeight="900" textAnchor="middle">💃 Dance: 15</text>
+      <text x="170" y="148" fill="#334155" fontSize="10" fontWeight="800" textAnchor="middle">Formula: n(A ∩ B) = n(A) + n(B) − n(A ∪ B)</text>
 
-      {/* Right: Dance */}
-      <circle cx="236" cy="108" r="56" fill="rgba(192,132,252,0.14)" stroke="#c084fc" strokeWidth="2.5" />
-      {/* Stylized Dancer */}
-      <circle cx="236" cy="80" r="9" fill="#f0abfc" />
-      <path d="M 236 90 L 236 118 M 214 96 L 236 102 L 258 88 M 236 118 L 220 144 M 236 118 L 254 140" stroke="#e879f9" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <text x="236" y="38" fill="#c084fc" fontSize="13" fontWeight="900" textAnchor="middle">💃 DANCE (B)</text>
-
-      {/* Center Overlap Badge */}
-      <rect x="94" y="200" width="132" height="46" rx="14" fill="rgba(15,23,42,0.92)" stroke="#facc15" strokeWidth="2.5" />
-      <text x="160" y="219" fill="#facc15" fontSize="11.5" fontWeight="900" textAnchor="middle">IN BOTH (A ∩ B)</text>
-      <text x="160" y="236" fill="#ffffff" fontSize="13" fontWeight="900" textAnchor="middle">Pooja &amp; Sam</text>
+      <StudentAvatar x={116} y={176} name="Pooja" shirt="#f59e0b" hair="#312e81" isGirl badge="🎵+💃" />
+      <StudentAvatar x={224} y={176} name="Sam" shirt="#f59e0b" badge="🎵+💃" />
     </svg>
   );
 }

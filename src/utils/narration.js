@@ -15,8 +15,9 @@ export function wonderNarration() {
 }
 
 export function getStoryNarration(slideIndex) {
-  const key = `story_${slideIndex + 1}`;
-  if (AUDIO_MAP[key]) return [AUDIO_MAP[key]];
+  const chapterKeyMap = ['story_1', 'story_5', 'story_2', 'story_3', 'story_6', 'story_4'];
+  const key = chapterKeyMap[slideIndex];
+  if (key && AUDIO_MAP[key]) return [AUDIO_MAP[key]];
   return [];
 }
 

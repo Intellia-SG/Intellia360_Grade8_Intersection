@@ -8,13 +8,28 @@ import { getStoryNarration } from '../utils/narration.js';
 const STORY_SLIDES = [
   {
     id: 1,
-    location: "Activity 1 · School Sports Day",
-    title: "Cricket & Football Clubs",
-    scene: "sports",
-    setA: "A = {Rahul, Priya, Aman, Sneha}",
-    setB: "B = {Priya, Aman, Riya, Karan}",
-    body: "On School Sports Day, students sign up for Cricket (A) and Football (B). Priya and Aman play both sports, so they form the intersection A ∩ B = {Priya, Aman}!",
-    keyIdea: "Only elements present in BOTH sets go into A ∩ B. Rahul & Sneha play only Cricket; Riya & Karan play only Football.",
+    location: "Chapter 1 · School Activity Fair",
+    title: "The School Club Challenge!",
+    scene: "clubs_intro",
+    body: "At school today, students picked their favourite clubs! Set A has Cricket lovers {Rahul, Priya, Aman, Sneha}, and Set B has Football lovers {Priya, Aman, Riya, Karan}.",
+    keyQuote: "✨ \"Can two different clubs share some of the same students?\" ✨",
+    mascotLine: "Hi friend! Spot Priya and Aman — they signed up for BOTH clubs!",
+    modelData: {
+      mode: 'set_lists',
+      labelA: 'Cricket (A)',
+      setA: '{ Rahul, Priya, Aman, Sneha }',
+      labelB: 'Football (B)',
+      setB: '{ Priya, Aman, Riya, Karan }'
+    }
+  },
+  {
+    id: 2,
+    location: "Chapter 2 · What Does ∩ Mean?",
+    title: "Circles Meet at A ∩ B!",
+    scene: "venn_concept",
+    body: "When we draw Set A and Set B as overlapping circles, Priya and Aman walk right into the middle overlap! The others stay on one side because they joined only one sport.",
+    keyQuote: "✨ \"Intersection (A ∩ B) means elements common to BOTH sets!\" ✨",
+    mascotLine: "Remember: ∩ always means shared by BOTH A and B!",
     modelData: {
       mode: 'venn',
       labelA: 'Cricket (A)',
@@ -23,18 +38,17 @@ const STORY_SLIDES = [
       both: 'Priya, Aman',
       onlyB: 'Riya, Karan',
       highlight: 'both',
-      caption: 'CRICKET ∩ FOOTBALL = {Priya, Aman}'
+      caption: 'A ∩ B = {Priya, Aman}'
     }
   },
   {
-    id: 2,
-    location: "Activity 2 · School Canteen",
-    title: "Favourite Food: Pizza & Burgers",
+    id: 3,
+    location: "Chapter 3 · School Canteen",
+    title: "Pizza ∩ Burgers at Lunch!",
     scene: "food",
-    setA: "Pizza (A) = {Aarav, Kabir, Meera, Tanya}",
-    setB: "Burgers (B) = {Kabir, Tanya, Dev, Nisha}",
-    body: "At lunchtime, some students love Pizza (A) and some love Burgers (B). Kabir and Tanya love both! So Pizza ∩ Burgers = {Kabir, Tanya}.",
-    keyIdea: "Looking for an intersection is just checking which items appear on BOTH lists.",
+    body: "Next at lunch, Aarav, Kabir, Meera, and Tanya queued for Pizza (A), while Kabir, Tanya, Dev, and Nisha queued for Burgers (B). Kabir and Tanya grabbed both!",
+    keyQuote: "✨ \"Compare both lists — anyone on BOTH lists belongs to A ∩ B!\" ✨",
+    mascotLine: "Pizza ∩ Burgers = {Kabir, Tanya}!",
     modelData: {
       mode: 'venn',
       labelA: 'Pizza (A)',
@@ -47,14 +61,13 @@ const STORY_SLIDES = [
     }
   },
   {
-    id: 3,
-    location: "Activity 3 · School Library",
-    title: "Storybooks & Comics Shelves",
+    id: 4,
+    location: "Chapter 4 · School Library",
+    title: "Storybooks ∩ Comics Shelves!",
     scene: "library",
-    setA: "Storybooks (A) = {Sana, Rohan, Vivaan, Diya}",
-    setB: "Comics (B) = {Vivaan, Diya, Arjun, Ira}",
-    body: "In the library, Sana and Rohan pick Storybooks while Arjun and Ira pick Comics. Vivaan and Diya borrow from both shelves, forming the intersection {Vivaan, Diya}!",
-    keyIdea: "Here 2 students belong to the overlap, so we write n(A ∩ B) = 2.",
+    body: "Inside the library, Sana and Rohan picked Storybooks while Arjun and Ira picked Comics. Vivaan and Diya borrowed from both shelves — giving n(A ∩ B) = 2!",
+    keyQuote: "✨ \"n(A ∩ B) tells us HOW MANY items sit inside the overlap!\" ✨",
+    mascotLine: "Here Vivaan and Diya make the count n(A ∩ B) = 2!",
     modelData: {
       mode: 'venn',
       labelA: 'Storybooks (A)',
@@ -63,27 +76,43 @@ const STORY_SLIDES = [
       both: 'Vivaan, Diya',
       onlyB: 'Arjun, Ira',
       highlight: 'both',
-      caption: 'STORYBOOKS ∩ COMICS = {Vivaan, Diya}'
+      caption: 'n(Storybooks ∩ Comics) = 2'
     }
   },
   {
-    id: 4,
-    location: "Activity 4 · Auditorium Stage",
-    title: "Music & Dance Club",
-    scene: "music",
-    setA: "Music (A) = {Neha, Aditya, Pooja, Sam}",
-    setB: "Dance (B) = {Pooja, Sam, Kunal, Tara}",
-    body: "During club auditions, Neha and Aditya perform Music while Kunal and Tara perform Dance. Pooja and Sam shine in both clubs — they are Music ∩ Dance = {Pooja, Sam}!",
-    keyIdea: "Every club overlap follows one rule: A ∩ B holds the shared members belonging to BOTH groups!",
+    id: 5,
+    location: "Chapter 5 · Special Cases",
+    title: "What If Zero or All Overlap?",
+    scene: "special_cases",
+    body: "If Odd {1,3,5} and Even {2,4,6} share ZERO numbers, they are Disjoint and A ∩ B = ∅ (empty set). If every item of A is inside B (A ⊂ B), then A ∩ B = A!",
+    keyQuote: "✨ \"No overlap → ∅ (Empty) · Inside another set → A ∩ B = A!\" ✨",
+    mascotLine: "Disjoint circles never touch, while subsets sit cozy inside!",
     modelData: {
-      mode: 'venn',
+      mode: 'venn_disjoint',
+      labelA: 'Odd {1, 3, 5}',
+      labelB: 'Even {2, 4, 6}',
+      itemsA: '1, 3, 5',
+      itemsB: '2, 4, 6'
+    }
+  },
+  {
+    id: 6,
+    location: "Chapter 6 · Music & Dance Counting",
+    title: "The Club Survey Formula!",
+    scene: "music",
+    body: "Out of 30 students, 3 joined neither club (so 27 joined at least one). If 18 joined Music and 15 joined Dance, adding 18 + 15 = 33 counts the overlap twice — so 33 − 27 = 6 joined BOTH!",
+    keyQuote: "✨ \"n(A ∩ B) = n(A) + n(B) − n(A ∪ B)!\" ✨",
+    mascotLine: "Ready to explore interactive Venn diagrams in the Lab next?",
+    modelData: {
+      mode: 'word_card',
+      total: 30,
+      countA: 18,
       labelA: 'Music (A)',
+      countB: 15,
       labelB: 'Dance (B)',
-      onlyA: 'Neha, Aditya',
-      both: 'Pooja, Sam',
-      onlyB: 'Kunal, Tara',
-      highlight: 'both',
-      caption: 'MUSIC ∩ DANCE = {Pooja, Sam}'
+      neither: 3,
+      centerLabel: '6',
+      footer: '18 + 15 − 27 = 6 STUDENTS IN BOTH'
     }
   }
 ];
@@ -102,6 +131,12 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
     return () => stopNarration();
   }, [slideIdx, muted]);
 
+  const replaySlideVoice = () => {
+    if (muted) return;
+    const segs = getStoryNarration(slideIdx);
+    if (segs.length) narrate(segs, true);
+  };
+
   const goNext = () => {
     if (slideIdx < STORY_SLIDES.length - 1) {
       setSlideIdx(i => i + 1);
@@ -119,7 +154,7 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
       <div className="glass-card phase-card">
         <div className="phase-header">
           <div>
-            <span className="phase-tag">PHASE 2 — REAL-LIFE STORIES</span>
+            <span className="phase-tag">PHASE 2 — VISUAL STORY</span>
             <h2>The School Activity Club Challenge</h2>
           </div>
 
@@ -135,8 +170,26 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
           </div>
         </div>
 
+        {/* Top Story Progress Strip matching visual storyboard */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+          <div className="progress-track" style={{ flex: 1 }}>
+            <div className="progress-fill" style={{ width: `${((slideIdx + 1) / STORY_SLIDES.length) * 100}%` }} />
+          </div>
+          <span style={{ fontWeight: 900, fontSize: '0.88rem', color: '#ffd54f' }}>
+            {slideIdx + 1} / {STORY_SLIDES.length}
+          </span>
+          <button
+            className="chip-btn"
+            onClick={replaySlideVoice}
+            disabled={muted}
+            style={{ fontSize: '0.8rem', padding: '5px 12px' }}
+          >
+            🔊 Story Voice
+          </button>
+        </div>
+
         <div className="story-content-wrapper">
-          {/* Left Visual Card: Bespoke Scene Visual / Interactive Venn Diagram */}
+          {/* Left Visual Storyboard Card */}
           <div className="story-visual-card">
             <div className="story-card-top-bar">
               <div className="story-location-badge">
@@ -157,16 +210,12 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
                   onClick={() => setViewMode('interactive')}
                 >
                   <span>🔮</span>
-                  <span>Venn Diagram</span>
+                  <span>Venn View</span>
                 </button>
-              </div>
-
-              <div className="panel-counter-badge">
-                Activity {slideIdx + 1} of {STORY_SLIDES.length}
               </div>
             </div>
 
-            <div className="visual-graphic-container" style={{ padding: 12 }}>
+            <div className="visual-graphic-container" style={{ padding: viewMode === 'image' ? 6 : 12 }}>
               {viewMode === 'image' ? (
                 <StorySceneVisual scene={slide.scene} />
               ) : (
@@ -179,70 +228,91 @@ export function StoryPhase({ muted, wonderVote, onDone }) {
 
           {/* Right Narrative Card */}
           <div className="story-text-card">
-            <h3 className="story-title">{slide.title}</h3>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: '0.88rem', background: 'rgba(0,0,0,0.28)', padding: '9px 13px', borderRadius: 12 }}>
-              <div style={{ color: '#38bdf8', fontWeight: 700 }}>{slide.setA}</div>
-              <div style={{ color: '#c084fc', fontWeight: 700 }}>{slide.setB}</div>
-            </div>
+            <h3 className="story-title" style={{ color: '#ffd54f' }}>{slide.title}</h3>
 
             <div className="story-dialog-box">
               <p className="story-body-text">{slide.body}</p>
             </div>
 
+            {/* Highlighted Key Quote Pill */}
             <div
               style={{
-                background: 'rgba(255, 193, 7, 0.12)',
-                border: '1px solid rgba(255, 193, 7, 0.4)',
+                background: 'rgba(255, 193, 7, 0.1)',
+                border: '1.5px solid rgba(255, 193, 7, 0.5)',
                 borderRadius: 14,
-                padding: '11px 15px'
+                padding: '11px 16px',
+                textAlign: 'center',
+                color: '#ffd54f',
+                fontWeight: 800,
+                fontSize: '0.96rem'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#ffd54f', fontWeight: 800, fontSize: '0.82rem', marginBottom: 4 }}>
-                <span>✨</span>
-                <span>KEY IDEA</span>
+              {slide.keyQuote}
+            </div>
+
+            {/* Companion White Speech Bubble Card with Audio Button */}
+            <div
+              style={{
+                background: '#ffffff',
+                color: '#0f172a',
+                borderRadius: 16,
+                padding: '10px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                boxShadow: '0 6px 18px rgba(0, 0, 0, 0.25)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <RoboMascot mood={slideIdx === STORY_SLIDES.length - 1 ? 'celebrating' : 'curious'} size="small" />
+                <span style={{ fontWeight: 800, fontSize: '0.92rem' }}>{slide.mascotLine}</span>
               </div>
-              <p style={{ margin: 0, color: '#ffffff', fontSize: '0.92rem', fontWeight: 600 }}>
-                {slide.keyIdea}
-              </p>
+
+              <button
+                type="button"
+                onClick={replaySlideVoice}
+                disabled={muted}
+                title="Listen to Story"
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '50%',
+                  border: 'none',
+                  background: '#2e1a6b',
+                  color: '#ffd54f',
+                  cursor: muted ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  fontSize: '1rem'
+                }}
+              >
+                🔊
+              </button>
             </div>
 
             {slideIdx === STORY_SLIDES.length - 1 && wonderVote && (
-              <div
-                style={{
-                  background: 'rgba(0, 230, 118, 0.12)',
-                  border: '1px solid rgba(0, 230, 118, 0.45)',
-                  borderRadius: 14,
-                  padding: '10px 14px'
-                }}
-              >
-                <div style={{ color: '#00e676', fontWeight: 800, fontSize: '0.84rem', marginBottom: 2 }}>
-                  🔍 WONDER CHECK RECAP
-                </div>
-                <p style={{ margin: 0, color: '#ffffff', fontSize: '0.88rem' }}>
-                  You spotted how common members always sit inside the overlap <strong>A ∩ B</strong>! Now build and test Venn diagrams yourself in the Lab.
-                </p>
+              <div style={{ fontSize: '0.84rem', color: '#86efac', fontWeight: 700, textAlign: 'center' }}>
+                ✓ Great start from Wonder! Now step into the Interactive Venn Lab.
               </div>
             )}
 
-            <div className="story-mascot-companion">
-              <RoboMascot mood={slideIdx === STORY_SLIDES.length - 1 ? 'celebrating' : 'curious'} size="small" />
-
-              <div className="story-nav-buttons">
-                <button
-                  className="btn btn-secondary"
-                  onClick={goPrev}
-                  disabled={slideIdx === 0}
-                  style={{ opacity: slideIdx === 0 ? 0.5 : 1 }}
-                >
-                  <span>←</span>
-                  <span>Prev</span>
-                </button>
-                <button className="btn btn-primary" onClick={goNext}>
-                  <span>{slideIdx < STORY_SLIDES.length - 1 ? 'Next Story' : 'Enter Interactive Venn Lab'}</span>
-                  <span>→</span>
-                </button>
-              </div>
+            <div className="story-nav-buttons" style={{ marginTop: 4 }}>
+              <button
+                className="btn btn-secondary"
+                onClick={goPrev}
+                disabled={slideIdx === 0}
+                style={{ opacity: slideIdx === 0 ? 0.5 : 1 }}
+              >
+                <span>←</span>
+                <span>Prev</span>
+              </button>
+              <button className="btn btn-primary" onClick={goNext}>
+                <span>{slideIdx < STORY_SLIDES.length - 1 ? 'Next Chapter' : 'Enter Interactive Venn Lab'}</span>
+                <span>→</span>
+              </button>
             </div>
           </div>
         </div>
