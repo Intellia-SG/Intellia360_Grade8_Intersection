@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { RoboMascot } from '../components/Mascot.jsx';
 import { IntersectionDiagram } from '../components/IntersectionDiagram.jsx';
+import { totalStarsEarned } from './PracticePhase.jsx';
 import { narrate, stopNarration } from '../utils/audio.js';
 import { reflectNarration, reflectCompleteNarration } from '../utils/narration.js';
 
@@ -25,18 +26,18 @@ export const INTERSECTION_BADGES = [
   {
     id: 'venn_master',
     icon: '🔮',
-    label: '🔮 Set Matcher',
-    name: 'Set Matcher',
-    description: 'Score 4+ correct answers in the Final Assessment',
-    check: (s) => (s.quizCorrect || 0) >= 4
+    label: '🔮 Venn Master',
+    name: 'Venn Master',
+    description: 'Unlock 3+ total practice stars',
+    check: (s) => totalStarsEarned(s.worldScores) >= 3
   },
   {
     id: 'perfect_crossing',
     icon: '💎',
-    label: '💎 Perfect Intersection',
-    name: 'Perfect Intersection',
-    description: 'Score 7/7 on the Final Assessment',
-    check: (s) => (s.quizCorrect || 0) >= 7
+    label: '💎 Perfect World',
+    name: 'Perfect World',
+    description: 'Score 10/10 in any Intersection world',
+    check: (s) => Array.isArray(s.worldScores) && s.worldScores.some(v => v >= 10)
   },
   {
     id: 'streak_star',
@@ -115,7 +116,7 @@ const EXIT_TICKET_QUESTIONS = [
 export function ReflectPhase({
   muted,
   xp,
-  quizCorrect = 0,
+  worldScores = [],
   unlockedBadges = [],
   onCompleteReflect,
   onRestart
@@ -127,6 +128,7 @@ export function ReflectPhase({
   const [journalText, setJournalText] = useState('');
   const [saved, setSaved] = useState(false);
 
+  const totalStars = totalStarsEarned(worldScores);
   const rankTitle = getRankTitle(xp);
   const promptText =
     reflectNarration()[0]?.text ||
@@ -240,8 +242,8 @@ export function ReflectPhase({
               <span className="stat-label">Total XP Earned</span>
             </div>
             <div className="cert-stat-box">
-              <span className="stat-value">{quizCorrect}/7</span>
-              <span className="stat-label">Final Quiz Score</span>
+              <span className="stat-value">{totalStars}/30</span>
+              <span className="stat-label">World Stars</span>
             </div>
             <div className="cert-stat-box">
               <span className="stat-value">{unlockedBadges.length}/{INTERSECTION_BADGES.length}</span>

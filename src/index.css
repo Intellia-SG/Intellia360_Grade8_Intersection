@@ -1244,6 +1244,48 @@ body {
   transform: translateY(-2px);
 }
 
+.mcq-option-btn.opt-correct {
+  background: rgba(0, 230, 118, 0.22);
+  border-color: #00e676;
+  color: #a7f3d0;
+}
+
+.mcq-option-btn.opt-wrong {
+  background: rgba(239, 83, 80, 0.2);
+  border-color: #ef5350;
+  color: #fecaca;
+}
+
+.question-progress-wrap {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.question-progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00e5ff, #ffd54f);
+  transition: width 0.3s ease;
+}
+
 .option-letter {
   font-family: var(--font-display);
   font-size: 1.15rem;

@@ -1145,7 +1145,7 @@ export function SimulatePhase({
             >
               <span>
                 {station === 3 && actIdx === 2
-                  ? (allStationsDone ? 'Start Final Assessment' : 'Complete All 3 Stations First')
+                  ? (allStationsDone ? 'Enter Practice Worlds' : 'Complete All 3 Stations First')
                   : actIdx === 2
                   ? `Go to Station ${station + 1}`
                   : 'Next Activity'}
@@ -1170,7 +1170,7 @@ export function SimulatePhase({
               </h4>
               <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
                 {allStationsDone
-                  ? 'Awesome work! Head into the 7-Question Final Assessment whenever you are ready.'
+                  ? 'Awesome work! Head into the 10-World Practice Tour whenever you are ready.'
                   : `${completedStations.filter(Boolean).length}/3 Stations completed. Complete all 3 activities inside each station to unlock Practice.`}
               </p>
             </div>
@@ -1182,7 +1182,7 @@ export function SimulatePhase({
             disabled={!allStationsDone}
             style={{ minWidth: 210, opacity: allStationsDone ? 1 : 0.5, cursor: allStationsDone ? 'pointer' : 'not-allowed' }}
           >
-            <span>{allStationsDone ? 'Start Final Quiz →' : '🔒 Complete All 3 Stations'}</span>
+            <span>{allStationsDone ? 'Enter Practice Worlds →' : '🔒 Complete All 3 Stations'}</span>
           </button>
         </div>
       </div>

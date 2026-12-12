@@ -4,7 +4,7 @@ const PHASE_CARDS = [
   { id: 'wonder', emoji: '🔍', title: 'Wonder', subtitle: 'What is A ∩ B?' },
   { id: 'story', emoji: '📖', title: 'Story', subtitle: '4 Club Stories' },
   { id: 'simulate', emoji: '🧪', title: 'Simulate', subtitle: 'Venn & Challenges' },
-  { id: 'practice', emoji: '🎮', title: 'Practice', subtitle: '7-Question Quiz' },
+  { id: 'practice', emoji: '🎮', title: 'Practice', subtitle: '100 Random Challenges' },
   { id: 'reflect', emoji: '📓', title: 'Reflect', subtitle: 'Badges & Journal' }
 ];
 
@@ -92,7 +92,7 @@ export function IntroModal({ onBegin, onSelectPhase, simulateComplete = false })
           <span>🏫 4 School Club Stories</span>
         </div>
         <div className="feature-tag-pill">
-          <span>🏆 Challenge Zone &amp; Quiz</span>
+          <span>🏆 10 Game Worlds · 30 Stars</span>
         </div>
       </div>
     </div>

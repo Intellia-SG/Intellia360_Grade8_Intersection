@@ -8,13 +8,14 @@ import { SimulatePhase } from './stages/SimulatePhase.jsx';
 import { PracticePhase } from './stages/PracticePhase.jsx';
 import { ReflectPhase, INTERSECTION_BADGES } from './stages/ReflectPhase.jsx';
 
-const SESSION_KEY = 'intellia_intersection_sets_v2';
+const SESSION_KEY = 'intellia_intersection_sets_v3';
 
 const INITIAL_STATE = {
   phase: 'intro',
   wonderVote: null,
   simStationsComplete: [false, false, false],
-  quizCorrect: 0,
+  currentWorld: 0,
+  worldScores: Array(10).fill(null),
   xp: 0,
   streak: 0,
   maxStreak: 0,
@@ -80,25 +81,31 @@ function reducer(state, action) {
       });
     }
 
-    case 'RESTART_QUIZ':
-      return {
-        ...state,
-        quizCorrect: 0,
-        streak: 0
-      };
+    case 'SET_WORLD':
+      return { ...state, currentWorld: action.payload };
+
+    case 'RETRY_WORLD': {
+      const nextScores = [...state.worldScores];
+      nextScores[action.payload] = null;
+      return { ...state, currentWorld: action.payload, worldScores: nextScores };
+    }
 
     case 'ANSWER_QUESTION': {
-      const { isCorrect } = action.payload;
+      const { isCorrect, attempt } = action.payload;
       if (!isCorrect) return { ...state, streak: 0 };
+      const earned = attempt === 1 ? 10 : 5;
       const nextStreak = state.streak + 1;
-      const nextQuizCorrect = Math.min(7, (state.quizCorrect || 0) + 1);
+      const nextScores = [...state.worldScores];
+      nextScores[state.currentWorld] = Math.min(10, (nextScores[state.currentWorld] || 0) + 1);
+      const passedAny = nextScores.some(s => s != null && s >= 4);
+
       return evaluateBadges({
         ...state,
-        xp: state.xp + 10,
+        xp: state.xp + earned,
         streak: nextStreak,
         maxStreak: Math.max(state.maxStreak, nextStreak),
-        quizCorrect: nextQuizCorrect,
-        phaseComplete: { ...state.phaseComplete, practice: true }
+        worldScores: nextScores,
+        phaseComplete: passedAny ? { ...state.phaseComplete, practice: true } : state.phaseComplete
       });
     }
 
@@ -248,8 +255,11 @@ export function App() {
             muted={state.muted}
             xp={state.xp}
             streak={state.streak}
+            worldScores={state.worldScores}
+            currentWorld={state.currentWorld}
+            onSelectWorld={(idx) => dispatch({ type: 'SET_WORLD', payload: idx })}
+            onRetryWorld={(idx) => dispatch({ type: 'RETRY_WORLD', payload: idx })}
             onAnswerQuestion={(payload) => dispatch({ type: 'ANSWER_QUESTION', payload })}
-            onRestartQuiz={() => dispatch({ type: 'RESTART_QUIZ' })}
             onGoReflect={() => {
               stopNarration();
               dispatch({ type: 'COMPLETE_PHASE_AND_GO', payload: { completed: 'practice', next: 'reflect' } });
@@ -261,7 +271,7 @@ export function App() {
           <ReflectPhase
             muted={state.muted}
             xp={state.xp}
-            quizCorrect={state.quizCorrect}
+            worldScores={state.worldScores}
             unlockedBadges={state.badges}
             onCompleteReflect={() => dispatch({ type: 'COMPLETE_REFLECT' })}
             onRestart={handleHome}
