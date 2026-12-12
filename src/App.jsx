@@ -7,6 +7,7 @@ import { StoryPhase } from './stages/StoryPhase.jsx';
 import { SimulatePhase } from './stages/SimulatePhase.jsx';
 import { PracticePhase } from './stages/PracticePhase.jsx';
 import { ReflectPhase, INTERSECTION_BADGES } from './stages/ReflectPhase.jsx';
+import { IntersectionExplorerGame } from './stages/IntersectionExplorerGame.jsx';
 
 const SESSION_KEY = 'intellia_intersection_sets_v3';
 
@@ -190,23 +191,29 @@ export function App() {
         </button>
       )}
 
-      <TopNav
-        phase={state.phase}
-        completed={state.phaseComplete}
-        muted={state.muted}
-        onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
-        onHome={handleHome}
-        onGoPhase={(target) => {
-          stopNarration();
-          dispatch({ type: 'SET_PHASE', payload: target });
-        }}
-      />
+      {state.phase !== 'explorer_game' && (
+        <TopNav
+          phase={state.phase}
+          completed={state.phaseComplete}
+          muted={state.muted}
+          onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
+          onHome={handleHome}
+          onGoPhase={(target) => {
+            stopNarration();
+            dispatch({ type: 'SET_PHASE', payload: target });
+          }}
+        />
+      )}
 
-      <main className={`main-stage ${state.phase === 'intro' ? 'intro-stage' : ''}`}>
+      <main className={`main-stage ${(state.phase === 'intro' || state.phase === 'explorer_game') ? 'intro-stage' : ''}`}>
         {state.phase === 'intro' && (
           <IntroModal
             simulateComplete={state.phaseComplete.simulate}
             onBegin={() => dispatch({ type: 'SET_PHASE', payload: 'wonder' })}
+            onPlayExplorerGame={() => {
+              stopNarration();
+              dispatch({ type: 'SET_PHASE', payload: 'explorer_game' });
+            }}
             onSelectPhase={(target) => {
               stopNarration();
               dispatch({ type: 'SET_PHASE', payload: target });
@@ -214,9 +221,20 @@ export function App() {
           />
         )}
 
+        {state.phase === 'explorer_game' && (
+          <IntersectionExplorerGame
+            muted={state.muted}
+            onBackHome={() => {
+              stopNarration();
+              dispatch({ type: 'SET_PHASE', payload: 'intro' });
+            }}
+          />
+        )}
+
         {state.phase === 'wonder' && (
           <WonderPhase
             muted={state.muted}
+            onToggleMute={() => dispatch({ type: 'TOGGLE_MUTE' })}
             wonderVote={state.wonderVote}
             onVote={(vote) => dispatch({ type: 'SET_WONDER_VOTE', payload: vote })}
             onNext={() => {
