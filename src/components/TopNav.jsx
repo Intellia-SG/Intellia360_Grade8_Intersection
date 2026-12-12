@@ -3,17 +3,17 @@ import React from 'react';
 export function BgSymbols() {
   const symbols = [
     "A ∩ B",
-    "{Aman, Priya}",
+    "{apple, ball}",
     "∅",
     "A ∩ B ∩ C",
     "n(A ∩ B)",
+    "A ∪ B",
+    "🔴 ∩ 🔵",
+    "🍎",
     "A ⊂ B",
-    "💃 ∩ 🎵",
-    "🎵 ∩ 🎨",
-    "{Priya}",
-    "Dance ∩ Art",
+    "Museum Lab",
     "A ∩ ∅ = ∅",
-    "Common Team"
+    "Common Sets"
   ];
 
   return (
