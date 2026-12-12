@@ -57,29 +57,57 @@ export const STYLE_SETTINGS = {
 export let audioMuted = false;
 let currentAudioElement = null;
 let pendingUnlockSegments = null;
+let deferredStartSegments = null;
 const elevenLabsCache = new Map();
 
 export function setMuted(m) {
   audioMuted = m;
   if (m) {
-    pendingUnlockSegments = null;
-    stopNarration();
+    if (currentAudioElement) {
+      currentAudioElement.muted = true;
+      if (!currentAudioElement.paused) {
+        try { currentAudioElement.pause(); } catch {}
+      }
+    }
+  } else {
+    if (currentAudioElement && !currentAudioElement.ended) {
+      currentAudioElement.muted = false;
+      const p = currentAudioElement.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    } else if (deferredStartSegments) {
+      const segs = deferredStartSegments;
+      deferredStartSegments = null;
+      narrate(segs, true);
+    } else if (pendingUnlockSegments) {
+      const segs = pendingUnlockSegments;
+      pendingUnlockSegments = null;
+      narrate(segs, true);
+    }
   }
+}
+
+const AUDIO_CACHE_BUST = 'v=20261215';
+
+function withCacheBust(url) {
+  if (!url || url.startsWith('blob:') || url.startsWith('data:')) return url;
+  return url.includes('?') ? `${url}&${AUDIO_CACHE_BUST}` : `${url}?${AUDIO_CACHE_BUST}`;
 }
 
 function getSyncAudioUrl(seg) {
   if (!seg) return null;
-  if (seg.file) return seg.file;
-  if (seg.key && AUDIO_MAP[seg.key]?.file) return AUDIO_MAP[seg.key].file;
-  if (seg.text && audioMap[seg.text]) return audioMap[seg.text];
+  if (seg.file) return withCacheBust(seg.file);
+  if (seg.key && AUDIO_MAP[seg.key]?.file) return withCacheBust(AUDIO_MAP[seg.key].file);
+  if (seg.text && audioMap[seg.text]) return withCacheBust(audioMap[seg.text]);
   const cacheKey = `${seg.style || 'statement'}::${seg.text}`;
   if (elevenLabsCache.has(cacheKey)) return elevenLabsCache.get(cacheKey);
   return null;
 }
 
 export async function getAudioUrl(text, style = 'statement', explicitFile = null) {
-  if (explicitFile) return explicitFile;
-  if (text && audioMap[text]) return audioMap[text];
+  if (explicitFile) return withCacheBust(explicitFile);
+  if (text && audioMap[text]) return withCacheBust(audioMap[text]);
 
   const cacheKey = `${style}::${text}`;
   if (elevenLabsCache.has(cacheKey)) return elevenLabsCache.get(cacheKey);
@@ -148,27 +176,37 @@ function playUrl(audioUrl, myQueue, allSegments) {
       }
 
       const audio = new Audio(audioUrl);
+      audio.preload = 'auto';
+      audio.muted = false;
+      audio.volume = 1;
       audio.__stopped = false;
       currentAudioElement = audio;
 
-      audio.onended = () => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
         if (currentAudioElement === audio) currentAudioElement = null;
         resolve();
       };
+
+      audio.onended = done;
       audio.onerror = () => {
-        if (currentAudioElement === audio) currentAudioElement = null;
-        resolve();
+        console.warn('[Audio] Failed to load/play:', audioUrl, audio.error);
+        done();
       };
 
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch((err) => {
-          if (audio.__stopped || myQueue !== currentQueue || audioMuted) return resolve();
+          if (audio.__stopped || myQueue !== currentQueue || audioMuted) return done();
           if (err && err.name === 'NotAllowedError') {
             pendingUnlockSegments = allSegments;
             attachUnlockListener();
+          } else if (err && err.name !== 'AbortError') {
+            console.warn('[Audio] Playback error:', audioUrl, err);
           }
-          resolve();
+          done();
         });
       }
     } catch {
@@ -205,16 +243,20 @@ export function preloadNarration(segments) {
 let currentQueue = 0;
 
 export async function narrate(segments, autoplay = true) {
-  if (!autoplay || audioMuted) return;
+  if (!autoplay) return;
+  const segList = Array.isArray(segments) ? segments : [segments];
+  if (audioMuted) {
+    deferredStartSegments = segList;
+    return;
+  }
   stopNarration();
   const myQueue = ++currentQueue;
-  const segList = Array.isArray(segments) ? segments : [segments];
   pendingUnlockSegments = null;
+  deferredStartSegments = null;
 
   for (let i = 0; i < segList.length; i++) {
-    if (myQueue !== currentQueue || audioMuted) return;
+    if (myQueue !== currentQueue) return;
     const seg = segList[i];
-    // Eagerly preload segment i+1 while segment i plays
     if (i + 1 < segList.length) {
       const nextSeg = segList[i + 1];
       if (nextSeg && nextSeg.text && !getSyncAudioUrl(nextSeg)) {
@@ -227,6 +269,8 @@ export async function narrate(segments, autoplay = true) {
 
 export function stopNarration() {
   currentQueue++;
+  pendingUnlockSegments = null;
+  deferredStartSegments = null;
   if (currentAudioElement) {
     currentAudioElement.__stopped = true;
     currentAudioElement.pause();
