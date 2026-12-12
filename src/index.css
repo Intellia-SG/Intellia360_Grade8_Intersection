@@ -875,6 +875,204 @@ body {
   border-color: #fff;
 }
 
+.beat-tab-btn.is-act-done {
+  border-color: rgba(0, 230, 118, 0.55);
+  color: #a5f3c4;
+}
+
+.beat-tab-btn.active.is-act-done {
+  background: #ffd54f;
+  color: #0a0a2e;
+  border-color: #00e676;
+}
+
+/* Interactive Lab Inside Simulate */
+.lab-stage-frame {
+  width: 100%;
+  background: rgba(8, 6, 32, 0.62);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lab-hud-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.lab-hud-pill.is-complete {
+  background: rgba(0, 230, 118, 0.14);
+  border-color: rgba(0, 230, 118, 0.5);
+  color: #86efac;
+}
+
+.lab-two-col {
+  display: grid;
+  grid-template-columns: minmax(270px, 1.05fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.lab-controls-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 14px;
+  border-radius: 14px;
+  width: 100%;
+}
+
+.formula-panel-card {
+  background: rgba(18, 14, 58, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  justify-content: space-between;
+}
+
+.formula-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.9rem;
+}
+
+.formula-row.highlight-row {
+  background: rgba(0, 229, 255, 0.12);
+  border-color: rgba(0, 229, 255, 0.38);
+}
+
+.formula-label {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.formula-value {
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+
+.formula-symbolic {
+  color: #ffd54f;
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+
+.interactive-text-input {
+  background: rgba(8, 6, 30, 0.9);
+  border: 1.5px solid rgba(0, 229, 255, 0.42);
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+  padding: 6px 10px;
+  outline: none;
+  transition: var(--transition);
+}
+
+.interactive-text-input:focus {
+  border-color: #ffd54f;
+  box-shadow: 0 0 12px rgba(255, 213, 79, 0.3);
+}
+
+.slider-input {
+  accent-color: #00e5ff;
+  cursor: pointer;
+}
+
+.lab-milestone-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lab-milestone-chip {
+  flex: 1;
+  min-width: 90px;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+  transition: var(--transition);
+}
+
+.lab-milestone-chip.hit {
+  background: rgba(0, 230, 118, 0.16);
+  border-color: rgba(0, 230, 118, 0.55);
+  color: #86efac;
+}
+
+.lab-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 112px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lab-log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+@keyframes labPulse {
+  0% { transform: scale(0.92); opacity: 0.85; }
+  50% { transform: scale(1.18); opacity: 0.35; }
+  100% { transform: scale(0.92); opacity: 0.85; }
+}
+
+.lab-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: labPulse 1.6s ease-in-out infinite;
+}
+
 /* Practice */
 .play-stats-bar {
   display: flex;
@@ -1265,6 +1463,7 @@ body {
   .simulate-stations-hub { grid-template-columns: 1fr; }
   .wonder-content-grid,
   .story-content-wrapper,
+  .lab-two-col,
   .mcq-options-grid { grid-template-columns: 1fr; }
   .journey-step-label { display: none; }
 }
