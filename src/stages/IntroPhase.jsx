@@ -8,7 +8,7 @@ const PHASE_CARDS = [
   { id: 'reflect', emoji: '📓', title: 'Reflect', subtitle: 'Badges & Journal' }
 ];
 
-export function IntroModal({ onBegin, onSelectPhase, simulateComplete = false }) {
+export function IntroModal({ onBegin, onSelectPhase, onPlayExplorerGame, simulateComplete = false }) {
   return (
     <div className="intro-screen-layout">
       <div className="grade-badge-pill">
@@ -88,6 +88,17 @@ export function IntroModal({ onBegin, onSelectPhase, simulateComplete = false })
         })}
       </div>
 
+      {/* Top-right Maths Lab Corner Button + Centered Start Learning CTA */}
+      <button
+        type="button"
+        className="maths-lab-corner-btn"
+        onClick={onPlayExplorerGame}
+        title="Open Maths Lab — Intersection Explorer Game"
+      >
+        <span>🔮</span>
+        <span>Maths Lab</span>
+      </button>
+
       <button className="btn-begin-journey" onClick={onBegin}>
         <span>🚀</span>
         <span>Start Learning!</span>
@@ -95,10 +106,10 @@ export function IntroModal({ onBegin, onSelectPhase, simulateComplete = false })
 
       <div className="bottom-feature-tags">
         <div className="feature-tag-pill">
-          <span>🏫 6-Scene Detective Story</span>
+          <span>🔮 Interactive Venn Diagrams</span>
         </div>
         <div className="feature-tag-pill">
-          <span>🔮 2 &amp; 3-Circle Venn Diagrams</span>
+          <span>🏛️ Museum Story Adventure</span>
         </div>
         <div className="feature-tag-pill">
           <span>🏆 10 Game Worlds · 30 Stars</span>
