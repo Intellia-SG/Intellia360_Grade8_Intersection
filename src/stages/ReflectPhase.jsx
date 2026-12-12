@@ -135,9 +135,9 @@ export function ReflectPhase({
     "Great work finishing the School Club Challenge! In your own words, explain what set intersection A ∩ B means using a real-life example.";
 
   useEffect(() => {
-    narrate(reflectNarration(), !muted);
+    narrate(reflectNarration(), true);
     return () => stopNarration();
-  }, [muted]);
+  }, []);
 
   const handleTicketOption = (idx) => {
     const q = EXIT_TICKET_QUESTIONS[ticketIdx];
