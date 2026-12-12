@@ -296,6 +296,59 @@ body {
   animation: fadeIn 0.5s ease;
 }
 
+.maths-lab-corner-btn {
+  position: fixed;
+  top: 18px;
+  right: 80px;
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #00e5ff, #3f51b5);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 18px rgba(0, 229, 255, 0.38);
+}
+
+.maths-lab-corner-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 6px 24px rgba(0, 229, 255, 0.6);
+}
+
+.wonder-mute-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 213, 79, 0.42);
+  color: #ffd54f;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.wonder-mute-btn:hover {
+  background: rgba(255, 213, 79, 0.16);
+  border-color: #ffd54f;
+  transform: translateY(-1px);
+}
+
+.wonder-mute-btn.is-muted {
+  border-color: rgba(255, 107, 107, 0.55);
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.12);
+}
+
 .grade-badge-pill {
   display: inline-flex;
   align-items: center;
@@ -933,6 +986,10 @@ body {
   width: 100%;
 }
 
+.lab-two-col > * {
+  min-width: 0;
+}
+
 .lab-controls-strip {
   display: flex;
   align-items: center;
@@ -1500,7 +1557,9 @@ body {
 }
 
 @media (max-width: 900px) {
-  .hero-main-title { font-size: 2.3rem; }
+  .main-stage { padding: 72px 16px 32px; }
+  .hero-main-title { font-size: 2.25rem; }
+  .hero-subtitle { font-size: 1.2rem; }
   .phase-cards-row { grid-template-columns: repeat(3, 1fr); }
   .simulate-stations-hub { grid-template-columns: 1fr; }
   .wonder-content-grid,
@@ -1511,7 +1570,54 @@ body {
 }
 
 @media (max-width: 600px) {
-  .hero-main-title { font-size: 1.85rem; }
-  .phase-cards-row { grid-template-columns: repeat(2, 1fr); }
+  .main-stage { padding: 66px 12px 28px; }
+  .main-stage.intro-stage { padding: 72px 12px 28px; }
+  .home-btn { top: 12px; left: 10px; padding: 7px 12px; font-size: 0.86rem; }
+  .journey-bar {
+    top: 12px;
+    left: auto;
+    right: 10px;
+    transform: none;
+    padding: 6px 10px;
+    gap: 5px;
+    max-width: calc(100vw - 110px);
+  }
+  .journey-step-dot { width: 28px; height: 28px; font-size: 0.85rem; }
+  .journey-connector { width: 10px; }
+  .journey-audio-btn { width: 28px; height: 28px; margin-left: 2px; }
+  .audio-toggle-btn { top: 12px; right: 12px; width: 42px; height: 42px; }
+  .maths-lab-corner-btn { top: 12px; right: 62px; padding: 8px 14px; font-size: 0.88rem; }
+
+  .hero-main-title { font-size: 1.75rem; }
+  .hero-subtitle { font-size: 1.05rem; }
+  .hero-description-box { padding: 14px 16px; font-size: 0.96rem; margin-bottom: 18px; }
+  .phase-cards-row { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+  .home-phase-card { padding: 14px 8px; }
+  .btn-begin-journey { padding: 13px 28px; font-size: 1.18rem; }
+
+  .phase-card,
+  .simulate-main-card,
+  .station-workspace-card,
+  .completion-certificate-card { padding: 14px; border-radius: 18px; }
+  .phase-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .phase-header h2,
+  .simulate-main-title,
+  .story-title { font-size: 1.38rem; }
+  .cert-header { flex-direction: column; text-align: center; }
+  .cert-title { font-size: 1.55rem; }
   .cert-stats-row { grid-template-columns: 1fr; }
+  .world-card-chip { min-width: 140px; padding: 10px; }
+  .question-renderer-card { padding: 14px; }
+  .question-text-title { font-size: 1.08rem; }
+  .feedback-modal-card { padding: 20px; }
+  .badge-toast { left: 12px; right: 12px; bottom: 12px; }
+}
+
+@media (max-width: 420px) {
+  .home-btn span:last-child { display: none; }
+  .home-btn { padding: 8px 10px; }
+  .journey-bar { max-width: calc(100vw - 64px); gap: 3px; padding: 5px 8px; }
+  .journey-connector { width: 6px; }
+  .hero-main-title { font-size: 1.55rem; }
+  .btn, .chip-btn, .beat-tab-btn { touch-action: manipulation; }
 }
