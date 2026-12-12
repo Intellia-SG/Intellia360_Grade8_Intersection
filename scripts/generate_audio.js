@@ -33,38 +33,53 @@ const STYLE_VOICE_SETTINGS = {
 
 export const phrases = [
   {
-    key: "wonder_fest",
-    text: "Help Coordinator Meera organize our Annual School Fest! Dance Club A has Riya, Aman, Priya, and Rahul. Music Club B has Aman, Priya, Sneha, and Karan. Can you spot who belongs to both clubs?",
-    style: "question"
-  },
-  {
-    key: "story_fest_1",
-    text: "Welcome, Festival Detective! Our Annual School Fest has three popular clubs: Dance, Music, and Art. Coordinator Meera needs your help: some students signed up for more than one club, and we must avoid scheduling clashes!",
-    style: "statement"
-  },
-  {
-    key: "story_fest_2",
-    text: "Here are the three festival clubs: Dance Club A, Music Club B, and Art Club C. Tap any club card on the left to inspect its members. Notice any familiar names appearing in more than one list?",
-    style: "encouragement"
-  },
-  {
-    key: "story_fest_3",
-    text: "The intersection of two sets contains all the elements that are common to both sets. For Dance A equals Riya, Aman, Priya, Rahul and Music B equals Aman, Priya, Sneha, Karan, only Aman and Priya appear in both lists — so A intersect B equals Aman and Priya!",
+    key: "wonder_museum",
+    text: "The intersection of two sets contains all elements common to both sets. Red Scanner A equals apple, ball, car, flower. Shape Scanner B equals ball, orange, clock, apple. Apple and ball are detected by both scanners, so they belong to A intersect B!",
     style: "emphasis"
   },
   {
-    key: "story_fest_4",
-    text: "Now add Art Club C equals Priya, Sneha, Kabir, Diya! With three overlapping circles, some students join only one club, some share two clubs, and Priya joins all three: A intersect B intersect C equals Priya!",
+    key: "story_museum_1",
+    text: "Welcome, Leo! Something strange has happened in our museum. Our magical sorting machine has stopped working! Don't worry! I will help you solve the mystery. To repair the machine, you must discover which objects belong to two different groups at the same time.",
     style: "statement"
   },
   {
-    key: "story_fest_5",
-    text: "Solve 4 quick festival detective tasks: drag students into Venn regions, pick common elements, read a Venn diagram, and solve a three-club challenge!",
+    key: "story_museum_2",
+    text: "First, let's switch on the Red Scanner! A set is a well-defined collection of distinct objects. Click all 4 red objects to collect Set A: apple, ball, car, flower!",
     style: "instruction"
   },
   {
-    key: "story_fest_6",
-    text: "Hooray! Thanks to your detective skills, Coordinator Meera scheduled Dance, Music, and Art without a single student clash. Every common team member has been found accurately!",
+    key: "story_museum_3",
+    text: "Awesome! Now I'm activating the Shape Scanner to group every round treasure into Set B. Select all 4 round objects to form Set B: ball, orange, clock, apple!",
+    style: "encouragement"
+  },
+  {
+    key: "story_museum_4",
+    text: "Leo, can you find objects that are both red and round? Let's compare the two groups! The intersection of two sets is the set of elements common to both sets.",
+    style: "emphasis"
+  },
+  {
+    key: "story_museum_5",
+    text: "Careful, Detective! Intersection A intersect B takes only objects in both sets. Union A union B takes objects in either set or both!",
+    style: "statement"
+  },
+  {
+    key: "story_museum_6",
+    text: "Three scanners at once! Red A, Round B, and Small C. Which treasure satisfies all three scanners? A intersect B intersect C holds elements common to all three sets — spot the center gem!",
+    style: "question"
+  },
+  {
+    key: "story_museum_7",
+    text: "Look at Odd Gems A equals 1, 3, 5 and Even Gems B equals 2, 4, 6. Can any number be in both sets? Zero overlap means disjoint sets: A intersect B equals the empty set!",
+    style: "statement"
+  },
+  {
+    key: "story_museum_8",
+    text: "Solve all 5 treasure puzzles inside the Chamber to power up the sorting machine again!",
+    style: "instruction"
+  },
+  {
+    key: "story_museum_9",
+    text: "You did it, Leo! The sorting machine is humming again — intersection means finding common elements between sets!",
     style: "celebration"
   },
   {
