@@ -187,10 +187,10 @@ export function SimulatePhase({
   useEffect(() => {
     setShowHint(false);
     const segs = simulateActivityNarration(station, actIdx);
-    if (segs.length) narrate(segs, !muted);
+    if (segs.length) narrate(segs, true);
     if (actIdx < 2) preloadNarration(simulateActivityNarration(station, actIdx + 1));
     return () => stopNarration();
-  }, [station, actIdx, muted]);
+  }, [station, actIdx]);
 
   const markActivityDone = (stNum, actIndex) => {
     setCompletedActs(prev => {
