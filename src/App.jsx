@@ -8,19 +8,16 @@ import { SimulatePhase } from './stages/SimulatePhase.jsx';
 import { PracticePhase } from './stages/PracticePhase.jsx';
 import { ReflectPhase, INTERSECTION_BADGES } from './stages/ReflectPhase.jsx';
 
-const SESSION_KEY = 'intellia_intersection_session_v1';
+const SESSION_KEY = 'intellia_intersection_sets_v2';
 
 const INITIAL_STATE = {
   phase: 'intro',
   wonderVote: null,
   simStationsComplete: [false, false, false],
-  currentWorld: 0,
-  worldScores: Array(10).fill(null),
+  quizCorrect: 0,
   xp: 0,
   streak: 0,
   maxStreak: 0,
-  angleCorrect: 0,
-  coordCorrect: 0,
   badges: [],
   unlockedBadgeToast: null,
   phaseComplete: {
@@ -83,36 +80,25 @@ function reducer(state, action) {
       });
     }
 
-    case 'SET_WORLD':
-      return { ...state, currentWorld: action.payload };
-
-    case 'RETRY_WORLD': {
-      const nextScores = [...state.worldScores];
-      nextScores[action.payload] = null;
-      return { ...state, currentWorld: action.payload, worldScores: nextScores };
-    }
+    case 'RESTART_QUIZ':
+      return {
+        ...state,
+        quizCorrect: 0,
+        streak: 0
+      };
 
     case 'ANSWER_QUESTION': {
-      const { question, isCorrect, attempt } = action.payload;
+      const { isCorrect } = action.payload;
       if (!isCorrect) return { ...state, streak: 0 };
-      const earned = attempt === 1 ? 10 : 5;
       const nextStreak = state.streak + 1;
-      const nextScores = [...state.worldScores];
-      nextScores[state.currentWorld] = Math.min(10, (nextScores[state.currentWorld] || 0) + 1);
-      const mode = question?.diagramData?.mode;
-      const isAngle = mode === 'angles' || mode === 'perpendicular';
-      const isCoord = mode === 'coord' || mode === 'breakeven';
-      const passedAny = nextScores.some(s => s != null && s >= 4);
-
+      const nextQuizCorrect = Math.min(7, (state.quizCorrect || 0) + 1);
       return evaluateBadges({
         ...state,
-        xp: state.xp + earned,
+        xp: state.xp + 10,
         streak: nextStreak,
         maxStreak: Math.max(state.maxStreak, nextStreak),
-        worldScores: nextScores,
-        angleCorrect: state.angleCorrect + (isAngle ? 1 : 0),
-        coordCorrect: state.coordCorrect + (isCoord ? 1 : 0),
-        phaseComplete: passedAny ? { ...state.phaseComplete, practice: true } : state.phaseComplete
+        quizCorrect: nextQuizCorrect,
+        phaseComplete: { ...state.phaseComplete, practice: true }
       });
     }
 
@@ -262,11 +248,8 @@ export function App() {
             muted={state.muted}
             xp={state.xp}
             streak={state.streak}
-            worldScores={state.worldScores}
-            currentWorld={state.currentWorld}
-            onSelectWorld={(w) => dispatch({ type: 'SET_WORLD', payload: w })}
-            onRetryWorld={(w) => dispatch({ type: 'RETRY_WORLD', payload: w })}
             onAnswerQuestion={(payload) => dispatch({ type: 'ANSWER_QUESTION', payload })}
+            onRestartQuiz={() => dispatch({ type: 'RESTART_QUIZ' })}
             onGoReflect={() => {
               stopNarration();
               dispatch({ type: 'COMPLETE_PHASE_AND_GO', payload: { completed: 'practice', next: 'reflect' } });
@@ -278,24 +261,23 @@ export function App() {
           <ReflectPhase
             muted={state.muted}
             xp={state.xp}
-            worldScores={state.worldScores}
+            quizCorrect={state.quizCorrect}
             unlockedBadges={state.badges}
             onCompleteReflect={() => dispatch({ type: 'COMPLETE_REFLECT' })}
-            onRestart={() => {
-              stopNarration();
-              try { localStorage.removeItem(SESSION_KEY); } catch {}
-              dispatch({ type: 'RESET_SESSION' });
-            }}
+            onRestart={handleHome}
           />
         )}
       </main>
 
       {toastBadge && (
-        <div className="badge-toast" role="status">
-          <span style={{ fontSize: '1.8rem' }}>{toastBadge.icon}</span>
+        <div className="badge-toast">
+          <div className="badge-toast-icon">{toastBadge.icon}</div>
           <div>
-            <div style={{ fontSize: '0.78rem', color: '#ffd54f', fontWeight: 800 }}>BADGE UNLOCKED!</div>
+            <div style={{ fontSize: '0.72rem', color: '#ffd54f', fontWeight: 800, letterSpacing: '0.06em' }}>
+              BADGE UNLOCKED!
+            </div>
             <div style={{ fontWeight: 800, color: '#ffffff' }}>{toastBadge.name}</div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{toastBadge.description}</div>
           </div>
         </div>
       )}

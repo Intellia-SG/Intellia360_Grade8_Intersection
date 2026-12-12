@@ -31,116 +31,130 @@ const STYLE_VOICE_SETTINGS = {
   instruction: { stability: 0.20, similarity_boost: 0.55, style: 0.50, use_speaker_boost: true }
 };
 
-// NOTE: Per Voice Policy, ONLY paragraph text and questions are included — NEVER titles or headings.
 export const phrases = [
   {
     key: "wonder_1",
-    text: "At City Flight Control, Drone A flies along y equals x plus 2 and Drone B flies along y equals negative 0.5 x plus 8. A junior pilot claims: Since their equations are different, they will never collide! Wait — two straight paths have different slopes. Will they avoid each other, or intersect at one exact spot?",
+    text: "Welcome to the School Activity Club Challenge! Rahul, Priya, Aman, and Sneha love Cricket. Priya, Aman, Riya, and Karan love Football. Can you spot the students who belong to BOTH clubs?",
     style: "question"
   },
   {
     key: "story_1",
-    text: "Look around! City crossroads, railway switches, scissor blades, and intersecting bike trails all meet at a shared point. In mathematics, an intersection is the exact point or element shared by two or more lines, graphs, or sets!",
+    text: "On School Sports Day, Cricket has Rahul, Priya, Aman, and Sneha, while Football has Priya, Aman, Riya, and Karan. Priya and Aman love both sports, so they belong to the intersection A intersect B!",
     style: "statement"
   },
   {
     key: "story_2",
-    text: "Two straight lines in a flat plane can behave in three ways. Intersecting lines cross at exactly ONE point. Parallel lines have the same slope and NEVER meet. Coincident lines lie right on top of each other, sharing EVERY point!",
-    style: "emphasis"
+    text: "At the school canteen, some students pick Pizza and some pick Burgers. Kabir and Tanya enjoy both, so they sit right inside the overlapping region Pizza intersect Burgers!",
+    style: "encouragement"
   },
   {
     key: "story_3",
-    text: "When two straight lines cross, they form four angles around the intersection point. Adjacent angles along a straight line form a linear pair that adds up to 180 degrees. Opposite angles across the crossing are vertically opposite and always equal!",
+    text: "In the School Library, Storybooks and Comics sit on different shelves. Vivaan and Diya love reading both, making them the common elements in Storybooks intersect Comics!",
     style: "statement"
   },
   {
     key: "story_4",
-    text: "A special intersection happens when two lines meet at a crisp 90-degree right angle! These are called perpendicular lines. On a coordinate grid, the product of their slopes is always negative one.",
-    style: "celebration"
-  },
-  {
-    key: "story_5",
-    text: "On a coordinate grid, every straight line follows the equation y equals m x plus c. The point of intersection P(x, y) is the ONLY ordered pair that satisfies BOTH equations at the exact same time!",
-    style: "emphasis"
-  },
-  {
-    key: "story_6",
-    text: "To find where two lines meet without guessing, set their y expressions equal to each other! Solve for x first, then substitute x back into either equation to get y.",
-    style: "emphasis"
-  },
-  {
-    key: "story_7",
-    text: "Intersection also works with data sets and business! In set theory, A intersect B holds items in BOTH sets. In economics, the intersection of a Cost line and a Revenue line reveals the exact break-even point where profit begins!",
-    style: "encouragement"
-  },
-  {
-    key: "story_8",
-    text: "Awesome job! You've learned how intersecting lines, angles, slopes, algebraic crossings, and set intersections work. Now step into the lab to steer laser lines, build crossing equations, and solve inverse challenges!",
+    text: "In the Music and Dance Club, Pooja and Sam perform in both groups. Wherever two groups share members, those shared members form the intersection A intersect B!",
     style: "celebration"
   },
   {
     key: "sim_1",
-    text: "Experiment with the interactive controls in Station 1 to see how angles, slopes, and overlapping sets create intersections in real time!",
+    text: "Explore our interactive Venn diagrams in Station 1 to highlight Set A, Set B, and their common region A intersect B!",
     style: "encouragement"
   },
   {
     key: "sim_1_1",
-    text: "Drag the slider or click an angle sector directly on the diagram to inspect vertically opposite angles and 180 degree linear pairs!",
+    text: "Use the buttons to show Set A, Set B, or A intersect B, and click any student name to see why they belong to the intersection!",
     style: "encouragement"
   },
   {
     key: "sim_1_2",
-    text: "Adjust Drone B's slope and intercept to observe when two linear paths cross at a point, or run parallel with zero intersection!",
+    text: "Toggle students between Music and Dance clubs and watch them move live into the exact Venn diagram region!",
     style: "statement"
   },
   {
     key: "sim_1_3",
-    text: "Toggle students or click any Venn region right on the diagram to select and inspect items in Coding, Robotics, or their intersection A intersect B!",
-    style: "encouragement"
+    text: "Switch between Normal Overlap, Disjoint Sets, and Subsets to see what happens when sets share zero elements or an entire group!",
+    style: "statement"
   },
   {
     key: "sim_2",
-    text: "Now try it yourself! Adjust slopes, intercepts, or units on your own to lock onto the target intersection point!",
+    text: "Now learn by doing! Drag students into Venn regions, complete missing sets, and find A intersect B on your own!",
     style: "instruction"
   },
   {
     key: "sim_2_1",
-    text: "Path A is y equals x plus 1. Adjust slope m and intercept c, or click directly on the grid, so your Path B intersects Path A at the target beacon P(2, 3)!",
+    text: "Drag or tap each student into Pizza Only, Both A intersect B, or Burgers Only based on the two club lists!",
     style: "instruction"
   },
   {
     key: "sim_2_2",
-    text: "Canal A has slope m1 equals 2. Select the exact bridge slope m2 so your bridge intersects the canal at a crisp 90 degree perpendicular angle!",
+    text: "Set A has 2, 4, 6, and 8. Select the elements for Set B so that A intersect B equals 4 and 8!",
     style: "instruction"
   },
   {
     key: "sim_2_3",
-    text: "At the tech fair, Cost is 2x plus 12 and Revenue is 5x. Step through x items sold to locate the exact break-even intersection!",
+    text: "Compare the Storybooks and Comics club lists and select only the students present in BOTH sets!",
     style: "instruction"
   },
   {
     key: "sim_3",
-    text: "In Inverse Solver, use the given intersection clues and work backwards to solve for the missing coordinate, angle, or slope!",
+    text: "Welcome to the Challenge Zone! Test your skills across Easy, Medium, and Hard intersection problems!",
     style: "question"
   },
   {
     key: "sim_3_1",
-    text: "Two paths intersect at P(3, 7). Path A is y equals 2x plus 1, and Path B is y equals negative x plus c. Work backwards to find the missing y-intercept c!",
+    text: "Easy Challenge: Compare Set A and Set B and select all elements that belong to A intersect B!",
     style: "question"
   },
   {
     key: "sim_3_2",
-    text: "Two highways intersect so that one angle is 105 degrees and its vertically opposite angle measures 3x plus 15 degrees. Solve backwards for x!",
+    text: "Medium Challenge: Read the multi-element Venn diagram carefully and identify A intersect B!",
     style: "question"
   },
   {
     key: "sim_3_3",
-    text: "Track A follows y equals 1.5x minus 4 and Track B follows y equals mx plus 5. What slope m ensures Track B never intersects Track A?",
+    text: "Hard Challenge: In a class of 30 students, 18 like Cricket, 15 like Football, and 3 like neither. How many like BOTH?",
+    style: "question"
+  },
+  {
+    key: "quiz_1",
+    text: "What does the intersection A intersect B of two sets A and B mean?",
+    style: "question"
+  },
+  {
+    key: "quiz_2",
+    text: "Cricket set A has Rahul, Priya, Aman, and Sneha, and Football set B has Priya, Aman, Riya, and Karan. Find A intersect B.",
+    style: "question"
+  },
+  {
+    key: "quiz_3",
+    text: "Given P equals 2, 4, 6, 8, 10 and Q equals 3, 6, 9, 10, 12, what is P intersect Q?",
+    style: "question"
+  },
+  {
+    key: "quiz_4",
+    text: "Look at the School Library Venn diagram. Which students belong to Storybooks intersect Comics?",
+    style: "question"
+  },
+  {
+    key: "quiz_5",
+    text: "From the Favourite Food Venn diagram, how many students like BOTH Pizza and Burgers?",
+    style: "question"
+  },
+  {
+    key: "quiz_6",
+    text: "If X equals 1, 3, 5 and Y equals 2, 4, 6, what is X intersect Y?",
+    style: "question"
+  },
+  {
+    key: "quiz_7",
+    text: "In a Grade 8 class of 30 students, 18 join Music, 15 join Dance, and 3 join neither. How many students join BOTH clubs?",
     style: "question"
   },
   {
     key: "reflect_1",
-    text: "Great work completing the module! In your own words, explain what an intersection is and how angles, slopes, or equations help us find where two paths meet.",
+    text: "Great work finishing the School Club Challenge! In your own words, explain what set intersection A intersect B means using a real-life example.",
     style: "thinking"
   },
   {
@@ -150,17 +164,17 @@ export const phrases = [
   },
   {
     key: "cheer_target",
-    text: "Target locked! Both lines intersect cleanly!",
+    text: "Spot on! You locked in the intersection!",
     style: "celebration"
   },
   {
     key: "cheer_quiz",
-    text: "Correct! Great intersection math!",
+    text: "Excellent! You found the common elements!",
     style: "celebration"
   },
   {
     key: "instruct_retry",
-    text: "Not quite!",
+    text: "Not quite! Look for the elements present in BOTH sets.",
     style: "encouragement"
   },
   {
@@ -170,69 +184,73 @@ export const phrases = [
   }
 ];
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+const outAudioDir = path.join(rootDir, 'public', 'assets', 'audio');
+const outMapPath = path.join(rootDir, 'src', 'utils', 'audioMap.js');
 
 async function generate() {
-  const audioDir = path.join(rootDir, 'public', 'assets', 'audio');
-  const utilsDir = path.join(rootDir, 'src', 'utils');
-  fs.mkdirSync(audioDir, { recursive: true });
-  fs.mkdirSync(utilsDir, { recursive: true });
-
-  const audioMap = {};
-  const AUDIO_MAP = {};
+  if (!API_KEY) {
+    console.error('❌ Missing VITE_ELEVENLABS_API_KEY in .env.local or environment.');
+    process.exit(1);
+  }
+  fs.mkdirSync(outAudioDir, { recursive: true });
+  const mapObj = {};
+  const metaObj = {};
 
   for (const item of phrases) {
-    const filename = `${item.key}.mp3`;
-    const filePath = path.join(audioDir, filename);
-    const webPath = `/assets/audio/${filename}`;
-    const settings = STYLE_VOICE_SETTINGS[item.style] || STYLE_VOICE_SETTINGS.statement;
+    const fileName = `${item.key}.mp3`;
+    const filePath = path.join(outAudioDir, fileName);
+    const voiceSettings = STYLE_VOICE_SETTINGS[item.style] || STYLE_VOICE_SETTINGS.statement;
 
-    if (!fs.existsSync(filePath)) {
-      console.log(`Generating ${filename} (${item.style})...`);
-      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
-        method: 'POST',
-        headers: {
-          'Accept': 'audio/mpeg',
-          'Content-Type': 'application/json',
-          'xi-api-key': API_KEY
-        },
-        body: JSON.stringify({
-          text: item.text,
-          model_id: MODEL_ID,
-          voice_settings: settings
-        })
-      });
+    console.log(`Generating ${fileName} [${item.style}]...`);
+    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
+      method: 'POST',
+      headers: {
+        'Accept': 'audio/mpeg',
+        'Content-Type': 'application/json',
+        'xi-api-key': API_KEY
+      },
+      body: JSON.stringify({
+        text: item.text,
+        model_id: MODEL_ID,
+        voice_settings: voiceSettings
+      })
+    });
 
-      if (!res.ok) {
-        const errText = await res.text();
-        console.error(`Failed for ${filename}: ${res.status} ${errText}`);
-        process.exit(1);
-      }
-
-      const buf = Buffer.from(await res.arrayBuffer());
-      fs.writeFileSync(filePath, buf);
-      console.log(`Saved ${filename} (${buf.length} bytes)`);
-      await sleep(500);
-    } else {
-      console.log(`Skipping existing ${filename}`);
+    if (!res.ok) {
+      const errTxt = await res.text();
+      console.error(`❌ Failed ${fileName}: ${res.status} ${errTxt}`);
+      process.exit(1);
     }
 
-    audioMap[item.text] = webPath;
-    AUDIO_MAP[item.key] = {
+    const buf = Buffer.from(await res.arrayBuffer());
+    fs.writeFileSync(filePath, buf);
+    console.log(`✅ Saved ${fileName} (${buf.length} bytes)`);
+
+    const publicUrl = `/assets/audio/${fileName}`;
+    mapObj[item.text] = publicUrl;
+    metaObj[item.key] = {
       text: item.text,
       style: item.style,
-      file: webPath
+      file: publicUrl
     };
+
+    await new Promise(r => setTimeout(r, 250));
   }
 
-  const mapContent = `/* =========================================================================\n   AUDIO MAP — Auto-generated mapping of exact text & keys to ElevenLabs MP3s\n   ========================================================================= */\nexport const audioMap = ${JSON.stringify(audioMap, null, 2)};\n\nexport const AUDIO_MAP = ${JSON.stringify(AUDIO_MAP, null, 2)};\n`;
-  fs.writeFileSync(path.join(utilsDir, 'audioMap.js'), mapContent, 'utf-8');
-  console.log('Updated src/utils/audioMap.js successfully.');
+  const mapContent = `/* =========================================================================
+   AUDIO MAP — Auto-generated mapping of exact text & keys to ElevenLabs MP3s
+   ========================================================================= */
+export const audioMap = ${JSON.stringify(mapObj, null, 2)};
+
+export const AUDIO_MAP = ${JSON.stringify(metaObj, null, 2)};
+`;
+  fs.writeFileSync(outMapPath, mapContent, 'utf-8');
+  console.log(`\n🎉 Generated ${phrases.length} MP3s and updated src/utils/audioMap.js`);
 }
 
-generate().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  generate().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { audioMap } from '../src/utils/audioMap.js';
+import { audioMap, AUDIO_MAP } from '../src/utils/audioMap.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -13,7 +13,10 @@ if (!fs.existsSync(audioDir)) {
 }
 
 const activeFiles = new Set(
-  Object.values(audioMap)
+  [
+    ...Object.values(audioMap),
+    ...Object.values(AUDIO_MAP || {}).map(entry => entry?.file)
+  ]
     .map(filePath => (filePath ? path.basename(filePath) : null))
     .filter(Boolean)
 );

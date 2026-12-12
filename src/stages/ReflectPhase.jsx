@@ -2,73 +2,56 @@ import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { RoboMascot } from '../components/Mascot.jsx';
 import { IntersectionDiagram } from '../components/IntersectionDiagram.jsx';
-import { totalStarsEarned } from './PracticePhase.jsx';
 import { narrate, stopNarration } from '../utils/audio.js';
 import { reflectNarration, reflectCompleteNarration } from '../utils/narration.js';
 
 export const INTERSECTION_BADGES = [
   {
     id: 'intersection_detective',
-    icon: '🕵️',
-    label: '🕵️ Intersection Detective',
-    name: 'Intersection Detective',
+    icon: '🔍',
+    label: '🔍 Club Explorer',
+    name: 'Club Explorer',
     description: 'Complete Wonder and Story phases',
     check: (s) => !!(s.phaseComplete?.wonder && s.phaseComplete?.story)
   },
   {
     id: 'lab_scientist',
     icon: '🧪',
-    label: '🧪 Lab Scientist',
-    name: 'Lab Scientist',
+    label: '🧪 Venn Scientist',
+    name: 'Venn Scientist',
     description: 'Complete all 3 Simulation stations',
     check: (s) => Array.isArray(s.simStationsComplete) && s.simStationsComplete.every(Boolean)
   },
   {
-    id: 'angle_ace',
-    icon: '📐',
-    label: '📐 Angle Ace',
-    name: 'Angle Ace',
-    description: 'Solve 3+ angle or perpendicular questions',
-    check: (s) => (s.angleCorrect || 0) >= 3
-  },
-  {
-    id: 'coordinate_navigator',
-    icon: '🧭',
-    label: '🧭 Coordinate Navigator',
-    name: 'Coordinate Navigator',
-    description: 'Solve 3+ coordinate crossing questions',
-    check: (s) => (s.coordCorrect || 0) >= 3
-  },
-  {
     id: 'venn_master',
     icon: '🔮',
-    label: '🔮 Venn Master',
-    name: 'Venn Master',
-    description: 'Unlock 3+ total practice stars',
-    check: (s) => totalStarsEarned(s.worldScores) >= 3
+    label: '🔮 Set Matcher',
+    name: 'Set Matcher',
+    description: 'Score 4+ correct answers in the Final Assessment',
+    check: (s) => (s.quizCorrect || 0) >= 4
   },
   {
     id: 'perfect_crossing',
     icon: '💎',
-    label: '💎 Perfect Crossing',
-    name: 'Perfect Crossing',
-    description: 'Score 10/10 in any world',
-    check: (s) => Array.isArray(s.worldScores) && s.worldScores.some(v => v >= 10)
+    label: '💎 Perfect Intersection',
+    name: 'Perfect Intersection',
+    description: 'Score 7/7 on the Final Assessment',
+    check: (s) => (s.quizCorrect || 0) >= 7
   },
   {
     id: 'streak_star',
     icon: '🔥',
     label: '🔥 Streak Star',
     name: 'Streak Star',
-    description: 'Reach a streak of 5 correct answers in a row',
-    check: (s) => (s.maxStreak || 0) >= 5
+    description: 'Reach a streak of 4 correct answers in a row',
+    check: (s) => (s.maxStreak || 0) >= 4
   },
   {
     id: 'global_navigator',
-    icon: '🌍',
-    label: '🌍 Master Navigator',
-    name: 'Master Navigator',
-    description: 'Complete all 5 phases of IntersectionQuest',
+    icon: '🏆',
+    label: '🏆 Master of Sets',
+    name: 'Master of Sets',
+    description: 'Complete all 5 phases of the Intersection module',
     check: (s) =>
       !!(
         s.phaseComplete?.wonder &&
@@ -81,38 +64,58 @@ export const INTERSECTION_BADGES = [
 ];
 
 function getRankTitle(xp) {
-  if (xp >= 500) return 'Master Intersection Profiler';
-  if (xp >= 300) return 'Senior Crossing Analyst';
-  if (xp >= 150) return 'Lead Case Investigator';
-  if (xp >= 50) return 'Junior Intersection Detective';
-  return 'Rookie Sleuth';
+  if (xp >= 70) return 'Master of Set Intersection';
+  if (xp >= 40) return 'Senior Club Analyst';
+  if (xp >= 20) return 'Venn Diagram Explorer';
+  return 'Junior Set Sleuth';
 }
 
 const EXIT_TICKET_QUESTIONS = [
   {
-    prompt: "Two intersecting straight lines form a linear pair where one angle is 65°. What is the adjacent angle?",
-    options: ["65°", "115°", "25°", "180°"],
-    correctIndex: 1,
-    diagramData: { mode: 'angles', givenAngle: 65, askType: 'adjacent', exprLabel: 'x°' }
-  },
-  {
-    prompt: "Where do the two lines y = x + 1 and y = -x + 5 intersect?",
-    options: ["(2, 3)", "(3, 2)", "(1, 4)", "(0, 5)"],
+    prompt: "Set A = {Rahul, Priya, Aman} and Set B = {Priya, Aman, Karan}. What is A ∩ B?",
+    options: ["{Priya, Aman}", "{Rahul, Karan}", "{Rahul, Priya, Aman, Karan}", "∅"],
     correctIndex: 0,
-    diagramData: { mode: 'coord', px: 2, py: 3, m1: 1, m2: -1, eq1: 'y = x + 1', eq2: 'y = -x + 5', showUnknown: true }
+    diagramData: {
+      mode: 'set_lists',
+      labelA: 'Set A',
+      setA: '{ Rahul, Priya, Aman }',
+      labelB: 'Set B',
+      setB: '{ Priya, Aman, Karan }'
+    }
   },
   {
-    prompt: "Line A has slope m₁ = 3. What slope m₂ makes Line B perpendicular (90°) to Line A?",
-    options: ["3", "-3", "1/3", "-1/3"],
-    correctIndex: 3,
-    diagramData: { mode: 'perpendicular', m1: '3', m2: '?', angleLabel: '90°' }
+    prompt: "Which symbol stands for the intersection of Set A and Set B?",
+    options: ["A ∪ B", "A ∩ B", "A \\ B", "A + B"],
+    correctIndex: 1,
+    diagramData: {
+      mode: 'venn',
+      labelA: 'Set A',
+      labelB: 'Set B',
+      onlyA: 'A only',
+      both: '?',
+      onlyB: 'B only',
+      highlight: 'both',
+      caption: 'WHICH SYMBOL REPRESENTS THE OVERLAP?'
+    }
+  },
+  {
+    prompt: "If two sets have ZERO elements in common, what is their intersection?",
+    options: ["A", "B", "∅ (Empty set)", "1"],
+    correctIndex: 2,
+    diagramData: {
+      mode: 'venn_disjoint',
+      labelA: 'Set X',
+      labelB: 'Set Y',
+      itemsA: '1, 3',
+      itemsB: '2, 4'
+    }
   }
 ];
 
 export function ReflectPhase({
   muted,
   xp,
-  worldScores = [],
+  quizCorrect = 0,
   unlockedBadges = [],
   onCompleteReflect,
   onRestart
@@ -124,11 +127,10 @@ export function ReflectPhase({
   const [journalText, setJournalText] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const totalStars = totalStarsEarned(worldScores);
   const rankTitle = getRankTitle(xp);
   const promptText =
     reflectNarration()[0]?.text ||
-    "Great work completing the module! In your own words, explain what an intersection is and how angles, slopes, or equations help us find where two paths meet.";
+    "Great work finishing the School Club Challenge! In your own words, explain what set intersection A ∩ B means using a real-life example.";
 
   useEffect(() => {
     narrate(reflectNarration(), !muted);
@@ -168,9 +170,9 @@ export function ReflectPhase({
         <div className="phase-header">
           <div>
             <span className="phase-tag">PHASE 5 — REFLECT</span>
-            <h2>Exit Ticket & Case Closure</h2>
+            <h2>Exit Ticket &amp; Case Closure</h2>
           </div>
-          <span style={{ color: '#ffd54f', fontWeight: 800 }}>Intersection Detective 🕵️</span>
+          <span style={{ color: '#ffd54f', fontWeight: 800 }}>Intersection of Sets (A ∩ B)</span>
         </div>
 
         {/* Exit Ticket */}
@@ -200,7 +202,7 @@ export function ReflectPhase({
               )}
             </div>
             <div className="question-visual-scaffold">
-              <IntersectionDiagram diagramData={EXIT_TICKET_QUESTIONS[ticketIdx].diagramData} size={160} />
+              <IntersectionDiagram diagramData={EXIT_TICKET_QUESTIONS[ticketIdx].diagramData} size={170} />
             </div>
             <p className="question-text-title">{EXIT_TICKET_QUESTIONS[ticketIdx].prompt}</p>
             <div className="mcq-options-grid">
@@ -227,8 +229,8 @@ export function ReflectPhase({
               <span className="phase-tag" style={{ background: 'rgba(255,193,7,0.2)', color: '#ffd54f', padding: '4px 12px', borderRadius: 999 }}>
                 {rankTitle}
               </span>
-              <h1 className="cert-title">Intersection Detective!</h1>
-              <p className="cert-subtitle">Intersection of Lines, Angles & Graphs — Grade 8 Mathematics</p>
+              <h1 className="cert-title">Set Intersection Master!</h1>
+              <p className="cert-subtitle">Intersection of Sets (A ∩ B) — Grade 8 Mathematics</p>
             </div>
           </div>
 
@@ -238,8 +240,8 @@ export function ReflectPhase({
               <span className="stat-label">Total XP Earned</span>
             </div>
             <div className="cert-stat-box">
-              <span className="stat-value">{totalStars}/30</span>
-              <span className="stat-label">World Stars</span>
+              <span className="stat-value">{quizCorrect}/7</span>
+              <span className="stat-label">Final Quiz Score</span>
             </div>
             <div className="cert-stat-box">
               <span className="stat-value">{unlockedBadges.length}/{INTERSECTION_BADGES.length}</span>
@@ -249,7 +251,7 @@ export function ReflectPhase({
 
           <div>
             <h3 style={{ fontFamily: 'var(--font-display)', color: '#ffd54f', fontSize: '1.25rem' }}>
-              🏅 Detective Badges
+              🏅 Achievement Badges
             </h3>
             <div className="badges-flex-row">
               {INTERSECTION_BADGES.map(b => {
@@ -269,7 +271,7 @@ export function ReflectPhase({
 
           <div className="reflection-journal-box">
             <h3 style={{ fontFamily: 'var(--font-display)', color: '#ffd54f', fontSize: '1.2rem' }}>
-              📓 Detective's Intersection Journal
+              📓 Set Intersection Reflection
             </h3>
             <p style={{ color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
               "{promptText}"
@@ -277,7 +279,7 @@ export function ReflectPhase({
             <textarea
               className="journal-textarea"
               rows="3"
-              placeholder="Dear AxisBot, an intersection is when..."
+              placeholder="In my own words, A ∩ B means..."
               value={journalText}
               onChange={e => setJournalText(e.target.value)}
             />
@@ -295,7 +297,7 @@ export function ReflectPhase({
           <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
             <button className="btn btn-secondary" onClick={onRestart}>
               <span>↻</span>
-              <span>Start Fresh IntersectionQuest Session</span>
+              <span>Restart Module</span>
             </button>
           </div>
         </div>

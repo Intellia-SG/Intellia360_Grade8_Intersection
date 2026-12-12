@@ -2,18 +2,18 @@ import React from 'react';
 
 export function BgSymbols() {
   const symbols = [
-    "(x, y)",
     "A ∩ B",
-    "y = mx + c",
-    "90°",
-    "m₁ × m₂ = -1",
-    "180°",
-    "P(x, y)",
-    "⊥",
-    "m₁ = m₂",
-    "P(4, 6)",
-    "y₁ = y₂",
-    "∅"
+    "{Priya, Aman}",
+    "∅",
+    "n(A ∩ B)",
+    "A ⊂ B",
+    "x ∈ A ∧ x ∈ B",
+    "🏏 ∩ ⚽",
+    "🍕 ∩ 🍔",
+    "📖 ∩ 💥",
+    "🎵 ∩ 💃",
+    "A ∩ ∅ = ∅",
+    "Set A ∩ Set B"
   ];
 
   return (
@@ -89,7 +89,7 @@ export function TopNav({ phase, completed = {}, muted, onToggleMute, onHome, onG
                 }}
                 title={
                   isLocked
-                    ? 'Complete all 3 Simulation stations to unlock Practice'
+                    ? 'Complete all 3 Simulation stations to unlock the Final Assessment'
                     : `Switch to ${p.label}`
                 }
                 role="button"

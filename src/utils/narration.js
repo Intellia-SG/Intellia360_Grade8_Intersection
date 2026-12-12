@@ -1,15 +1,15 @@
 /* =========================================================================
-   NARRATION SCRIPTS — 1:1 Parity with On-Screen Paragraphs & Questions
-   (Policy: Paragraph text and questions ONLY; never titles or headings)
+   NARRATION SCRIPTS — Grade 8 Intersection of Sets (A ∩ B)
+   ElevenLabs Alice Voice — Clear, Student-Friendly School Club Narration
    ========================================================================= */
 import { AUDIO_MAP } from './audioMap.js';
-import { say, ask, cheer, emphasize, think, celebrate, instruct } from './audio.js';
+import { say, ask, cheer, think, celebrate, instruct } from './audio.js';
 
 export function wonderNarration() {
   return [
     AUDIO_MAP.wonder_1 ||
       ask(
-        "At City Flight Control, Drone A flies along y equals x plus 2 and Drone B flies along y equals negative 0.5 x plus 8. A junior pilot claims: Since their equations are different, they will never collide! Wait — two straight paths have different slopes. Will they avoid each other, or intersect at one exact spot?"
+        "Welcome to the School Activity Club Challenge! Rahul, Priya, Aman, and Sneha love Cricket. Priya, Aman, Riya, and Karan love Football. Can you spot the students who belong to BOTH clubs?"
       )
   ];
 }
@@ -28,22 +28,28 @@ export function simulateActivityNarration(station, actIdx) {
 }
 
 export function simulateSuccessNarration(type = 'sim') {
-  if (type === 'target') return [AUDIO_MAP.cheer_target || celebrate("Target locked! Both lines intersect cleanly!")];
+  if (type === 'target') return [AUDIO_MAP.cheer_target || celebrate("Spot on! You locked in the intersection!")];
   return [AUDIO_MAP.cheer_sim || cheer("Awesome! Intersection verified!")];
 }
 
-export function practiceQuestionNarration(promptText) {
+export function practiceQuestionNarration(promptText, qId = null) {
+  if (qId && AUDIO_MAP[`quiz_${qId}`]) return [AUDIO_MAP[`quiz_${qId}`]];
   return [ask(promptText)];
 }
 
 export function practiceFeedbackNarration(isCorrect) {
   return isCorrect
-    ? [AUDIO_MAP.cheer_quiz || cheer("Correct! Great intersection math!")]
-    : [AUDIO_MAP.instruct_retry || instruct("Not quite!")];
+    ? [AUDIO_MAP.cheer_quiz || cheer("Excellent! You found the common elements!")]
+    : [AUDIO_MAP.instruct_retry || instruct("Not quite! Look for the elements present in BOTH sets.")];
 }
 
 export function reflectNarration() {
-  return [AUDIO_MAP.reflect_1 || think("Great work completing the module! In your own words, explain what an intersection is and how angles, slopes, or equations help us find where two paths meet.")];
+  return [
+    AUDIO_MAP.reflect_1 ||
+      think(
+        "Great work finishing the School Club Challenge! In your own words, explain what set intersection A intersect B means using a real-life example."
+      )
+  ];
 }
 
 export function reflectCompleteNarration() {

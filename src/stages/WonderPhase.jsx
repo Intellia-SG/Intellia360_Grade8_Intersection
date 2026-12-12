@@ -1,64 +1,38 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { RoboMascot } from '../components/Mascot.jsx';
 import { narrate, stopNarration } from '../utils/audio.js';
 import { wonderNarration, simulateSuccessNarration } from '../utils/narration.js';
 
+const STUDENTS = [
+  { name: 'Rahul', club: 'onlyA', note: 'Rahul likes only Cricket (Set A), not Football (Set B).' },
+  { name: 'Sneha', club: 'onlyA', note: 'Sneha likes only Cricket (Set A), not Football (Set B).' },
+  { name: 'Priya', club: 'both', note: 'Priya is in BOTH Cricket (A) and Football (B) → Priya ∈ A ∩ B!' },
+  { name: 'Aman', club: 'both', note: 'Aman is in BOTH Cricket (A) and Football (B) → Aman ∈ A ∩ B!' },
+  { name: 'Riya', club: 'onlyB', note: 'Riya likes only Football (Set B), not Cricket (Set A).' },
+  { name: 'Karan', club: 'onlyB', note: 'Karan likes only Football (Set B), not Cricket (Set A).' }
+];
+
 export function WonderPhase({ muted, wonderVote, onVote, onNext }) {
-  const [flightProgress, setFlightProgress] = useState(0);
-  const [flying, setFlying] = useState(false);
-  const [crossedPoint, setCrossedPoint] = useState(null);
-  const rafRef = useRef(null);
+  const [highlightOverlap, setHighlightOverlap] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
 
   useEffect(() => {
     narrate(wonderNarration(), !muted);
-    return () => {
-      stopNarration();
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
+    return () => stopNarration();
   }, [muted]);
 
-  const launchTestFlight = () => {
-    if (flying) return;
-    setFlying(true);
-    setCrossedPoint(null);
-    setFlightProgress(0);
-
-    const start = performance.now();
-    const duration = 2100;
-
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / duration);
-      setFlightProgress(t);
-      if (t >= 0.67) {
-        setCrossedPoint('(4, 6)');
-      }
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(tick);
-      } else {
-        setFlying(false);
-        setCrossedPoint('(4, 6)');
-        if (!muted) {
-          narrate(simulateSuccessNarration('target'), true);
-        }
-      }
-    };
-
-    rafRef.current = requestAnimationFrame(tick);
+  const handleToggleOverlap = () => {
+    const next = !highlightOverlap;
+    setHighlightOverlap(next);
+    if (next && !muted) {
+      narrate(simulateSuccessNarration('target'), true);
+    }
   };
 
-  // Map 0..8 coordinate space to SVG 250x240
-  const gx = (x) => 30 + (x / 8) * 198;
-  const gy = (y) => 210 - (y / 8) * 182;
-
-  const currX = flightProgress * 6;
-  const droneAY = currX + 2;
-  const droneBY = -0.5 * currX + 8;
-  const hitIntersection = flightProgress >= 0.667;
-
   const predictions = [
-    { id: 'never', label: '✅ Never Cross (Parallel)' },
-    { id: 'intersect', label: '❌ They WILL Intersect!' },
-    { id: 'unsure', label: '🤔 Not Sure Yet' }
+    { id: 'only_a', label: '{Rahul, Sneha}' },
+    { id: 'both', label: '{Priya, Aman}' },
+    { id: 'only_b', label: '{Riya, Karan}' }
   ];
 
   return (
@@ -67,107 +41,123 @@ export function WonderPhase({ muted, wonderVote, onVote, onNext }) {
         <div className="phase-header">
           <div>
             <span className="phase-tag">PHASE 1 — WONDER</span>
-            <h2>The Drone Crossroads Mystery</h2>
+            <h2>Understand Set Intersection (A ∩ B)</h2>
           </div>
           <span style={{ color: 'var(--text-muted)', fontSize: '0.92rem', fontWeight: 700 }}>
-            City Flight Control Grid 🛸
+            The School Activity Club Challenge 🏫
           </span>
         </div>
 
         <div className="wonder-content-grid">
-          {/* Left Visual Interactive Panel */}
+          {/* Left Interactive Venn Visual */}
           <div className="wonder-visual-panel">
-            <div
-              style={{
-                padding: '6px 16px',
-                borderRadius: 999,
-                background: 'rgba(255, 193, 7, 0.18)',
-                border: '1px solid #ffd54f',
-                color: '#ffd54f',
-                fontWeight: 900,
-                fontSize: '0.9rem',
-                letterSpacing: '0.04em'
-              }}
-            >
-              🛸 PILOT CLAIM: "PATHS WILL NEVER CROSS!"
-            </div>
+            <div className="interactive-svg-stage" style={{ width: '100%', maxWidth: 330, padding: 14 }}>
+              <svg width="300" height="215" viewBox="0 0 300 215" style={{ maxWidth: '100%', height: 'auto' }}>
+                <text x="86" y="24" fill="#38bdf8" fontSize="13" fontWeight="900" textAnchor="middle">
+                  🏏 Cricket (A)
+                </text>
+                <text x="214" y="24" fill="#c084fc" fontSize="13" fontWeight="900" textAnchor="middle">
+                  ⚽ Football (B)
+                </text>
 
-            <div className="interactive-svg-stage" style={{ width: 276, height: 266, padding: 12 }}>
-              <svg width="250" height="240" viewBox="0 0 250 240">
-                {[0, 2, 4, 6, 8].map(val => (
-                  <React.Fragment key={val}>
-                    <line x1={gx(val)} y1={gy(0)} x2={gx(val)} y2={gy(8)} stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
-                    <line x1={gx(0)} y1={gy(val)} x2={gx(8)} y2={gy(val)} stroke="rgba(255,255,255,0.09)" strokeWidth="1" />
-                    <text x={gx(val)} y={gy(0) + 15} fill="rgba(255,255,255,0.65)" fontSize="10" fontWeight="800" textAnchor="middle">{val}</text>
-                    <text x={gx(0) - 9} y={gy(val) + 3} fill="rgba(255,255,255,0.65)" fontSize="10" fontWeight="800" textAnchor="end">{val}</text>
-                  </React.Fragment>
-                ))}
+                <circle
+                  cx="112"
+                  cy="108"
+                  r="68"
+                  fill="rgba(56, 189, 248, 0.16)"
+                  stroke="#38bdf8"
+                  strokeWidth="2.8"
+                />
+                <circle
+                  cx="188"
+                  cy="108"
+                  r="68"
+                  fill="rgba(192, 132, 252, 0.16)"
+                  stroke="#c084fc"
+                  strokeWidth="2.8"
+                />
 
-                <line x1={gx(0)} y1={gy(0)} x2={gx(8)} y2={gy(0)} stroke="rgba(255,255,255,0.45)" strokeWidth="1.8" />
-                <line x1={gx(0)} y1={gy(0)} x2={gx(0)} y2={gy(8)} stroke="rgba(255,255,255,0.45)" strokeWidth="1.8" />
+                {/* Clickable Overlapping Region A ∩ B */}
+                <g onClick={handleToggleOverlap} style={{ cursor: 'pointer' }}>
+                  <path
+                    d="M 150 51.8 A 68 68 0 0 1 150 164.2 A 68 68 0 0 1 150 51.8 Z"
+                    fill={highlightOverlap ? 'rgba(250, 204, 21, 0.48)' : 'rgba(250, 204, 21, 0.22)'}
+                    stroke="#facc15"
+                    strokeWidth={highlightOverlap ? 3.5 : 2.5}
+                  />
+                  <text x="150" y="96" fill="#fef08a" fontSize="13.5" fontWeight="900" textAnchor="middle">Priya</text>
+                  <text x="150" y="118" fill="#fef08a" fontSize="13.5" fontWeight="900" textAnchor="middle">Aman</text>
+                  <text x="150" y="142" fill="#facc15" fontSize="10.5" fontWeight="900" textAnchor="middle">A ∩ B</text>
+                </g>
 
-                <line x1={gx(0)} y1={gy(2)} x2={gx(6)} y2={gy(8)} stroke="rgba(0,229,255,0.22)" strokeWidth="2" strokeDasharray="4 4" />
-                <line x1={gx(0)} y1={gy(8)} x2={gx(6)} y2={gy(5)} stroke="rgba(255,213,79,0.22)" strokeWidth="2" strokeDasharray="4 4" />
+                <text x="74" y="98" fill="#e2e8f0" fontSize="12.5" fontWeight="800" textAnchor="middle">Rahul</text>
+                <text x="74" y="120" fill="#e2e8f0" fontSize="12.5" fontWeight="800" textAnchor="middle">Sneha</text>
 
-                {flightProgress > 0 && (
-                  <>
-                    <line x1={gx(0)} y1={gy(2)} x2={gx(currX)} y2={gy(droneAY)} stroke="#00e5ff" strokeWidth="3.5" strokeLinecap="round" />
-                    <line x1={gx(0)} y1={gy(8)} x2={gx(currX)} y2={gy(droneBY)} stroke="#ffd54f" strokeWidth="3.5" strokeLinecap="round" />
-                  </>
-                )}
+                <text x="226" y="98" fill="#e2e8f0" fontSize="12.5" fontWeight="800" textAnchor="middle">Riya</text>
+                <text x="226" y="120" fill="#e2e8f0" fontSize="12.5" fontWeight="800" textAnchor="middle">Karan</text>
 
-                {hitIntersection && (
-                  <g>
-                    <circle cx={gx(4)} cy={gy(6)} r="13" fill="rgba(255,64,129,0.35)" />
-                    <circle cx={gx(4)} cy={gy(6)} r="6" fill="#ffffff" stroke="#ff4081" strokeWidth="2.5" />
-                    <rect x={gx(4) - 28} y={gy(6) - 27} width="56" height="18" rx="9" fill="#0a0a2e" stroke="#ff4081" strokeWidth="1.5" />
-                    <text x={gx(4)} y={gy(6) - 14.5} fill="#ff4081" fontSize="10.5" fontWeight="900" textAnchor="middle">P(4, 6)</text>
-                  </g>
-                )}
-
-                <circle cx={gx(currX)} cy={gy(droneAY)} r="6" fill="#00e5ff" stroke="#ffffff" strokeWidth="2" />
-                <circle cx={gx(currX)} cy={gy(droneBY)} r="6" fill="#ffd54f" stroke="#ffffff" strokeWidth="2" />
-
-                <text x={gx(0) + 6} y={gy(7.4)} fill="#ffd54f" fontSize="10" fontWeight="900">B: y = -0.5x + 8</text>
-                <text x={gx(0) + 6} y={gy(1.2)} fill="#00e5ff" fontSize="10" fontWeight="900">A: y = x + 2</text>
+                <text x="150" y="202" fill="#cbd5e1" fontSize="11" fontWeight="800" textAnchor="middle">
+                  Click the center overlap to highlight A ∩ B!
+                </text>
               </svg>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-              <button className="btn btn-secondary" onClick={launchTestFlight} disabled={flying}>
-                <span>⚡</span>
-                <span>{flying ? 'Flying...' : crossedPoint ? 'Replay Flight' : 'Launch Test Flight'}</span>
-              </button>
+            <button className="btn btn-secondary" onClick={handleToggleOverlap}>
+              <span>✨</span>
+              <span>{highlightOverlap ? 'Common Region Highlighted (A ∩ B)' : 'Highlight Common Region (A ∩ B)'}</span>
+            </button>
 
-              {crossedPoint && (
-                <span style={{ fontWeight: 800, color: '#00e5ff' }}>
-                  Crossed at: {crossedPoint}!
-                </span>
-              )}
+            {/* Clickable student tags for instant discovery */}
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+              {STUDENTS.map(s => (
+                <button
+                  key={s.name}
+                  className={`chip-btn ${selectedStudent?.name === s.name ? 'active' : ''}`}
+                  style={{ padding: '4px 11px', fontSize: '0.82rem' }}
+                  onClick={() => {
+                    setSelectedStudent(s);
+                    if (s.club === 'both') setHighlightOverlap(true);
+                  }}
+                >
+                  {s.name}
+                </button>
+              ))}
             </div>
+            {selectedStudent && (
+              <div style={{ fontSize: '0.86rem', fontWeight: 700, color: selectedStudent.club === 'both' ? '#86efac' : '#cbd5e1', textAlign: 'center' }}>
+                {selectedStudent.note}
+              </div>
+            )}
           </div>
 
-          {/* Right Narrative & Prediction Panel */}
+          {/* Right Short Concept & Notation Panel */}
           <div className="wonder-text-panel">
             <div className="wonder-speech-bubble">
-              <p>
-                At City Flight Control, Drone A flies along <strong style={{ color: '#00e5ff' }}>y = x + 2</strong> and Drone B flies along <strong style={{ color: '#ffd54f' }}>y = -0.5x + 8</strong>. A junior pilot claims: <em>"Since their equations are different, they'll never collide!"</em>
+              <p style={{ margin: '0 0 10px' }}>
+                <strong>The intersection of two sets is the set of elements common to both sets.</strong>
               </p>
-              <p style={{ color: '#ffd54f', fontSize: '1.1rem', fontWeight: 800, marginTop: 10 }}>
-                🤔 Wait — two straight paths have different slopes. Will they avoid each other, or intersect at one exact spot?
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: '0.96rem', background: 'rgba(0,0,0,0.28)', padding: '10px 14px', borderRadius: 12 }}>
+                <div><strong style={{ color: '#38bdf8' }}>A</strong> = &#123;Rahul, Priya, Aman, Sneha&#125;</div>
+                <div><strong style={{ color: '#c084fc' }}>B</strong> = &#123;Priya, Aman, Riya, Karan&#125;</div>
+                <div style={{ color: '#facc15', fontWeight: 900 }}>
+                  A ∩ B = &#123;Priya, Aman&#125;
+                </div>
+              </div>
+              <p style={{ margin: '10px 0 0', fontSize: '0.94rem', color: 'var(--text-secondary)' }}>
+                Priya and Aman are in <strong>both</strong> clubs, so they belong to <strong>A ∩ B</strong>. Rahul, Sneha, Riya, and Karan appear in only one club.
               </p>
             </div>
 
-            <div className="glass-card" style={{ padding: 16 }}>
-              <span style={{ fontSize: '0.94rem', color: 'var(--text-muted)', display: 'block', marginBottom: 10 }}>
-                Cast your Detective Prediction before investigating:
+            <div className="glass-card" style={{ padding: 14 }}>
+              <span style={{ fontSize: '0.92rem', color: 'var(--text-muted)', display: 'block', marginBottom: 8 }}>
+                Quick Check: Which set shows <strong>A ∩ B</strong>?
               </span>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
                 {predictions.map(p => (
                   <button
                     key={p.id}
                     className={`btn ${wonderVote === p.id ? 'btn-primary' : 'btn-secondary'}`}
-                    style={{ padding: '9px 15px', fontSize: '0.9rem' }}
+                    style={{ padding: '8px 14px', fontSize: '0.9rem' }}
                     onClick={() => onVote && onVote(p.id)}
                   >
                     {p.label}
@@ -175,23 +165,27 @@ export function WonderPhase({ muted, wonderVote, onVote, onNext }) {
                 ))}
               </div>
               {wonderVote && (
-                <p style={{ margin: '10px 0 0', fontSize: '0.88rem', color: '#81c784', textAlign: 'center', fontWeight: 700 }}>
-                  Prediction locked in! We'll check your evidence at the end of the Story.
+                <p style={{ margin: '8px 0 0', fontSize: '0.86rem', color: wonderVote === 'both' ? '#86efac' : '#fca5a5', textAlign: 'center', fontWeight: 700 }}>
+                  {wonderVote === 'both'
+                    ? '✓ Correct! Priya and Aman belong to both Cricket (A) and Football (B).'
+                    : 'Look at the overlap! Only Priya and Aman appear in BOTH sets.'}
                 </p>
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <RoboMascot mood={wonderVote ? 'curious' : 'thinking'} size="medium" />
-              <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', fontStyle: 'italic', margin: 0 }}>
-                "Hmm… different slopes never run parallel! Let's investigate with INTERSECTION!"
-              </p>
-            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <RoboMascot mood={wonderVote === 'both' ? 'celebrating' : 'curious'} size="small" />
+                <span style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+                  "In math, <strong>∩</strong> always means <strong>shared by both</strong>!"
+                </span>
+              </div>
 
-            <button className="btn btn-primary" onClick={onNext} style={{ alignSelf: 'flex-start', marginTop: 4 }}>
-              <span>Enter The Story</span>
-              <span>→</span>
-            </button>
+              <button className="btn btn-primary" onClick={onNext}>
+                <span>Explore Club Stories</span>
+                <span>→</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -2,143 +2,161 @@
    AUDIO MAP — Auto-generated mapping of exact text & keys to ElevenLabs MP3s
    ========================================================================= */
 export const audioMap = {
-  "At City Flight Control, Drone A flies along y equals x plus 2 and Drone B flies along y equals negative 0.5 x plus 8. A junior pilot claims: Since their equations are different, they will never collide! Wait — two straight paths have different slopes. Will they avoid each other, or intersect at one exact spot?": "/assets/audio/wonder_1.mp3",
-  "Look around! City crossroads, railway switches, scissor blades, and intersecting bike trails all meet at a shared point. In mathematics, an intersection is the exact point or element shared by two or more lines, graphs, or sets!": "/assets/audio/story_1.mp3",
-  "Two straight lines in a flat plane can behave in three ways. Intersecting lines cross at exactly ONE point. Parallel lines have the same slope and NEVER meet. Coincident lines lie right on top of each other, sharing EVERY point!": "/assets/audio/story_2.mp3",
-  "When two straight lines cross, they form four angles around the intersection point. Adjacent angles along a straight line form a linear pair that adds up to 180 degrees. Opposite angles across the crossing are vertically opposite and always equal!": "/assets/audio/story_3.mp3",
-  "A special intersection happens when two lines meet at a crisp 90-degree right angle! These are called perpendicular lines. On a coordinate grid, the product of their slopes is always negative one.": "/assets/audio/story_4.mp3",
-  "On a coordinate grid, every straight line follows the equation y equals m x plus c. The point of intersection P(x, y) is the ONLY ordered pair that satisfies BOTH equations at the exact same time!": "/assets/audio/story_5.mp3",
-  "To find where two lines meet without guessing, set their y expressions equal to each other! Solve for x first, then substitute x back into either equation to get y.": "/assets/audio/story_6.mp3",
-  "Intersection also works with data sets and business! In set theory, A intersect B holds items in BOTH sets. In economics, the intersection of a Cost line and a Revenue line reveals the exact break-even point where profit begins!": "/assets/audio/story_7.mp3",
-  "Awesome job! You've learned how intersecting lines, angles, slopes, algebraic crossings, and set intersections work. Now step into the lab to steer laser lines, build crossing equations, and solve inverse challenges!": "/assets/audio/story_8.mp3",
-  "Experiment with the interactive controls in Station 1 to see how angles, slopes, and overlapping sets create intersections in real time!": "/assets/audio/sim_1.mp3",
-  "Drag the slider or click an angle sector directly on the diagram to inspect vertically opposite angles and 180 degree linear pairs!": "/assets/audio/sim_1_1.mp3",
-  "Adjust Drone B's slope and intercept to observe when two linear paths cross at a point, or run parallel with zero intersection!": "/assets/audio/sim_1_2.mp3",
-  "Toggle students or click any Venn region right on the diagram to select and inspect items in Coding, Robotics, or their intersection A intersect B!": "/assets/audio/sim_1_3.mp3",
-  "Now try it yourself! Adjust slopes, intercepts, or units on your own to lock onto the target intersection point!": "/assets/audio/sim_2.mp3",
-  "Path A is y equals x plus 1. Adjust slope m and intercept c, or click directly on the grid, so your Path B intersects Path A at the target beacon P(2, 3)!": "/assets/audio/sim_2_1.mp3",
-  "Canal A has slope m1 equals 2. Select the exact bridge slope m2 so your bridge intersects the canal at a crisp 90 degree perpendicular angle!": "/assets/audio/sim_2_2.mp3",
-  "At the tech fair, Cost is 2x plus 12 and Revenue is 5x. Step through x items sold to locate the exact break-even intersection!": "/assets/audio/sim_2_3.mp3",
-  "In Inverse Solver, use the given intersection clues and work backwards to solve for the missing coordinate, angle, or slope!": "/assets/audio/sim_3.mp3",
-  "Two paths intersect at P(3, 7). Path A is y equals 2x plus 1, and Path B is y equals negative x plus c. Work backwards to find the missing y-intercept c!": "/assets/audio/sim_3_1.mp3",
-  "Two highways intersect so that one angle is 105 degrees and its vertically opposite angle measures 3x plus 15 degrees. Solve backwards for x!": "/assets/audio/sim_3_2.mp3",
-  "Track A follows y equals 1.5x minus 4 and Track B follows y equals mx plus 5. What slope m ensures Track B never intersects Track A?": "/assets/audio/sim_3_3.mp3",
-  "Great work completing the module! In your own words, explain what an intersection is and how angles, slopes, or equations help us find where two paths meet.": "/assets/audio/reflect_1.mp3",
+  "Welcome to the School Activity Club Challenge! Rahul, Priya, Aman, and Sneha love Cricket. Priya, Aman, Riya, and Karan love Football. Can you spot the students who belong to BOTH clubs?": "/assets/audio/wonder_1.mp3",
+  "On School Sports Day, Cricket has Rahul, Priya, Aman, and Sneha, while Football has Priya, Aman, Riya, and Karan. Priya and Aman love both sports, so they belong to the intersection A intersect B!": "/assets/audio/story_1.mp3",
+  "At the school canteen, some students pick Pizza and some pick Burgers. Kabir and Tanya enjoy both, so they sit right inside the overlapping region Pizza intersect Burgers!": "/assets/audio/story_2.mp3",
+  "In the School Library, Storybooks and Comics sit on different shelves. Vivaan and Diya love reading both, making them the common elements in Storybooks intersect Comics!": "/assets/audio/story_3.mp3",
+  "In the Music and Dance Club, Pooja and Sam perform in both groups. Wherever two groups share members, those shared members form the intersection A intersect B!": "/assets/audio/story_4.mp3",
+  "Explore our interactive Venn diagrams in Station 1 to highlight Set A, Set B, and their common region A intersect B!": "/assets/audio/sim_1.mp3",
+  "Use the buttons to show Set A, Set B, or A intersect B, and click any student name to see why they belong to the intersection!": "/assets/audio/sim_1_1.mp3",
+  "Toggle students between Music and Dance clubs and watch them move live into the exact Venn diagram region!": "/assets/audio/sim_1_2.mp3",
+  "Switch between Normal Overlap, Disjoint Sets, and Subsets to see what happens when sets share zero elements or an entire group!": "/assets/audio/sim_1_3.mp3",
+  "Now learn by doing! Drag students into Venn regions, complete missing sets, and find A intersect B on your own!": "/assets/audio/sim_2.mp3",
+  "Drag or tap each student into Pizza Only, Both A intersect B, or Burgers Only based on the two club lists!": "/assets/audio/sim_2_1.mp3",
+  "Set A has 2, 4, 6, and 8. Select the elements for Set B so that A intersect B equals 4 and 8!": "/assets/audio/sim_2_2.mp3",
+  "Compare the Storybooks and Comics club lists and select only the students present in BOTH sets!": "/assets/audio/sim_2_3.mp3",
+  "Welcome to the Challenge Zone! Test your skills across Easy, Medium, and Hard intersection problems!": "/assets/audio/sim_3.mp3",
+  "Easy Challenge: Compare Set A and Set B and select all elements that belong to A intersect B!": "/assets/audio/sim_3_1.mp3",
+  "Medium Challenge: Read the multi-element Venn diagram carefully and identify A intersect B!": "/assets/audio/sim_3_2.mp3",
+  "Hard Challenge: In a class of 30 students, 18 like Cricket, 15 like Football, and 3 like neither. How many like BOTH?": "/assets/audio/sim_3_3.mp3",
+  "What does the intersection A intersect B of two sets A and B mean?": "/assets/audio/quiz_1.mp3",
+  "Cricket set A has Rahul, Priya, Aman, and Sneha, and Football set B has Priya, Aman, Riya, and Karan. Find A intersect B.": "/assets/audio/quiz_2.mp3",
+  "Given P equals 2, 4, 6, 8, 10 and Q equals 3, 6, 9, 10, 12, what is P intersect Q?": "/assets/audio/quiz_3.mp3",
+  "Look at the School Library Venn diagram. Which students belong to Storybooks intersect Comics?": "/assets/audio/quiz_4.mp3",
+  "From the Favourite Food Venn diagram, how many students like BOTH Pizza and Burgers?": "/assets/audio/quiz_5.mp3",
+  "If X equals 1, 3, 5 and Y equals 2, 4, 6, what is X intersect Y?": "/assets/audio/quiz_6.mp3",
+  "In a Grade 8 class of 30 students, 18 join Music, 15 join Dance, and 3 join neither. How many students join BOTH clubs?": "/assets/audio/quiz_7.mp3",
+  "Great work finishing the School Club Challenge! In your own words, explain what set intersection A intersect B means using a real-life example.": "/assets/audio/reflect_1.mp3",
   "Awesome! Intersection verified!": "/assets/audio/cheer_sim.mp3",
-  "Target locked! Both lines intersect cleanly!": "/assets/audio/cheer_target.mp3",
-  "Correct! Great intersection math!": "/assets/audio/cheer_quiz.mp3",
-  "Not quite!": "/assets/audio/instruct_retry.mp3",
+  "Spot on! You locked in the intersection!": "/assets/audio/cheer_target.mp3",
+  "Excellent! You found the common elements!": "/assets/audio/cheer_quiz.mp3",
+  "Not quite! Look for the elements present in BOTH sets.": "/assets/audio/instruct_retry.mp3",
   "Outstanding reflection! Lesson complete!": "/assets/audio/cheer_reflect.mp3"
 };
 
 export const AUDIO_MAP = {
   "wonder_1": {
-    "text": "At City Flight Control, Drone A flies along y equals x plus 2 and Drone B flies along y equals negative 0.5 x plus 8. A junior pilot claims: Since their equations are different, they will never collide! Wait — two straight paths have different slopes. Will they avoid each other, or intersect at one exact spot?",
+    "text": "Welcome to the School Activity Club Challenge! Rahul, Priya, Aman, and Sneha love Cricket. Priya, Aman, Riya, and Karan love Football. Can you spot the students who belong to BOTH clubs?",
     "style": "question",
     "file": "/assets/audio/wonder_1.mp3"
   },
   "story_1": {
-    "text": "Look around! City crossroads, railway switches, scissor blades, and intersecting bike trails all meet at a shared point. In mathematics, an intersection is the exact point or element shared by two or more lines, graphs, or sets!",
+    "text": "On School Sports Day, Cricket has Rahul, Priya, Aman, and Sneha, while Football has Priya, Aman, Riya, and Karan. Priya and Aman love both sports, so they belong to the intersection A intersect B!",
     "style": "statement",
     "file": "/assets/audio/story_1.mp3"
   },
   "story_2": {
-    "text": "Two straight lines in a flat plane can behave in three ways. Intersecting lines cross at exactly ONE point. Parallel lines have the same slope and NEVER meet. Coincident lines lie right on top of each other, sharing EVERY point!",
-    "style": "emphasis",
+    "text": "At the school canteen, some students pick Pizza and some pick Burgers. Kabir and Tanya enjoy both, so they sit right inside the overlapping region Pizza intersect Burgers!",
+    "style": "encouragement",
     "file": "/assets/audio/story_2.mp3"
   },
   "story_3": {
-    "text": "When two straight lines cross, they form four angles around the intersection point. Adjacent angles along a straight line form a linear pair that adds up to 180 degrees. Opposite angles across the crossing are vertically opposite and always equal!",
+    "text": "In the School Library, Storybooks and Comics sit on different shelves. Vivaan and Diya love reading both, making them the common elements in Storybooks intersect Comics!",
     "style": "statement",
     "file": "/assets/audio/story_3.mp3"
   },
   "story_4": {
-    "text": "A special intersection happens when two lines meet at a crisp 90-degree right angle! These are called perpendicular lines. On a coordinate grid, the product of their slopes is always negative one.",
+    "text": "In the Music and Dance Club, Pooja and Sam perform in both groups. Wherever two groups share members, those shared members form the intersection A intersect B!",
     "style": "celebration",
     "file": "/assets/audio/story_4.mp3"
   },
-  "story_5": {
-    "text": "On a coordinate grid, every straight line follows the equation y equals m x plus c. The point of intersection P(x, y) is the ONLY ordered pair that satisfies BOTH equations at the exact same time!",
-    "style": "emphasis",
-    "file": "/assets/audio/story_5.mp3"
-  },
-  "story_6": {
-    "text": "To find where two lines meet without guessing, set their y expressions equal to each other! Solve for x first, then substitute x back into either equation to get y.",
-    "style": "emphasis",
-    "file": "/assets/audio/story_6.mp3"
-  },
-  "story_7": {
-    "text": "Intersection also works with data sets and business! In set theory, A intersect B holds items in BOTH sets. In economics, the intersection of a Cost line and a Revenue line reveals the exact break-even point where profit begins!",
-    "style": "encouragement",
-    "file": "/assets/audio/story_7.mp3"
-  },
-  "story_8": {
-    "text": "Awesome job! You've learned how intersecting lines, angles, slopes, algebraic crossings, and set intersections work. Now step into the lab to steer laser lines, build crossing equations, and solve inverse challenges!",
-    "style": "celebration",
-    "file": "/assets/audio/story_8.mp3"
-  },
   "sim_1": {
-    "text": "Experiment with the interactive controls in Station 1 to see how angles, slopes, and overlapping sets create intersections in real time!",
+    "text": "Explore our interactive Venn diagrams in Station 1 to highlight Set A, Set B, and their common region A intersect B!",
     "style": "encouragement",
     "file": "/assets/audio/sim_1.mp3"
   },
   "sim_1_1": {
-    "text": "Drag the slider or click an angle sector directly on the diagram to inspect vertically opposite angles and 180 degree linear pairs!",
+    "text": "Use the buttons to show Set A, Set B, or A intersect B, and click any student name to see why they belong to the intersection!",
     "style": "encouragement",
     "file": "/assets/audio/sim_1_1.mp3"
   },
   "sim_1_2": {
-    "text": "Adjust Drone B's slope and intercept to observe when two linear paths cross at a point, or run parallel with zero intersection!",
+    "text": "Toggle students between Music and Dance clubs and watch them move live into the exact Venn diagram region!",
     "style": "statement",
     "file": "/assets/audio/sim_1_2.mp3"
   },
   "sim_1_3": {
-    "text": "Toggle students or click any Venn region right on the diagram to select and inspect items in Coding, Robotics, or their intersection A intersect B!",
-    "style": "encouragement",
+    "text": "Switch between Normal Overlap, Disjoint Sets, and Subsets to see what happens when sets share zero elements or an entire group!",
+    "style": "statement",
     "file": "/assets/audio/sim_1_3.mp3"
   },
   "sim_2": {
-    "text": "Now try it yourself! Adjust slopes, intercepts, or units on your own to lock onto the target intersection point!",
+    "text": "Now learn by doing! Drag students into Venn regions, complete missing sets, and find A intersect B on your own!",
     "style": "instruction",
     "file": "/assets/audio/sim_2.mp3"
   },
   "sim_2_1": {
-    "text": "Path A is y equals x plus 1. Adjust slope m and intercept c, or click directly on the grid, so your Path B intersects Path A at the target beacon P(2, 3)!",
+    "text": "Drag or tap each student into Pizza Only, Both A intersect B, or Burgers Only based on the two club lists!",
     "style": "instruction",
     "file": "/assets/audio/sim_2_1.mp3"
   },
   "sim_2_2": {
-    "text": "Canal A has slope m1 equals 2. Select the exact bridge slope m2 so your bridge intersects the canal at a crisp 90 degree perpendicular angle!",
+    "text": "Set A has 2, 4, 6, and 8. Select the elements for Set B so that A intersect B equals 4 and 8!",
     "style": "instruction",
     "file": "/assets/audio/sim_2_2.mp3"
   },
   "sim_2_3": {
-    "text": "At the tech fair, Cost is 2x plus 12 and Revenue is 5x. Step through x items sold to locate the exact break-even intersection!",
+    "text": "Compare the Storybooks and Comics club lists and select only the students present in BOTH sets!",
     "style": "instruction",
     "file": "/assets/audio/sim_2_3.mp3"
   },
   "sim_3": {
-    "text": "In Inverse Solver, use the given intersection clues and work backwards to solve for the missing coordinate, angle, or slope!",
+    "text": "Welcome to the Challenge Zone! Test your skills across Easy, Medium, and Hard intersection problems!",
     "style": "question",
     "file": "/assets/audio/sim_3.mp3"
   },
   "sim_3_1": {
-    "text": "Two paths intersect at P(3, 7). Path A is y equals 2x plus 1, and Path B is y equals negative x plus c. Work backwards to find the missing y-intercept c!",
+    "text": "Easy Challenge: Compare Set A and Set B and select all elements that belong to A intersect B!",
     "style": "question",
     "file": "/assets/audio/sim_3_1.mp3"
   },
   "sim_3_2": {
-    "text": "Two highways intersect so that one angle is 105 degrees and its vertically opposite angle measures 3x plus 15 degrees. Solve backwards for x!",
+    "text": "Medium Challenge: Read the multi-element Venn diagram carefully and identify A intersect B!",
     "style": "question",
     "file": "/assets/audio/sim_3_2.mp3"
   },
   "sim_3_3": {
-    "text": "Track A follows y equals 1.5x minus 4 and Track B follows y equals mx plus 5. What slope m ensures Track B never intersects Track A?",
+    "text": "Hard Challenge: In a class of 30 students, 18 like Cricket, 15 like Football, and 3 like neither. How many like BOTH?",
     "style": "question",
     "file": "/assets/audio/sim_3_3.mp3"
   },
+  "quiz_1": {
+    "text": "What does the intersection A intersect B of two sets A and B mean?",
+    "style": "question",
+    "file": "/assets/audio/quiz_1.mp3"
+  },
+  "quiz_2": {
+    "text": "Cricket set A has Rahul, Priya, Aman, and Sneha, and Football set B has Priya, Aman, Riya, and Karan. Find A intersect B.",
+    "style": "question",
+    "file": "/assets/audio/quiz_2.mp3"
+  },
+  "quiz_3": {
+    "text": "Given P equals 2, 4, 6, 8, 10 and Q equals 3, 6, 9, 10, 12, what is P intersect Q?",
+    "style": "question",
+    "file": "/assets/audio/quiz_3.mp3"
+  },
+  "quiz_4": {
+    "text": "Look at the School Library Venn diagram. Which students belong to Storybooks intersect Comics?",
+    "style": "question",
+    "file": "/assets/audio/quiz_4.mp3"
+  },
+  "quiz_5": {
+    "text": "From the Favourite Food Venn diagram, how many students like BOTH Pizza and Burgers?",
+    "style": "question",
+    "file": "/assets/audio/quiz_5.mp3"
+  },
+  "quiz_6": {
+    "text": "If X equals 1, 3, 5 and Y equals 2, 4, 6, what is X intersect Y?",
+    "style": "question",
+    "file": "/assets/audio/quiz_6.mp3"
+  },
+  "quiz_7": {
+    "text": "In a Grade 8 class of 30 students, 18 join Music, 15 join Dance, and 3 join neither. How many students join BOTH clubs?",
+    "style": "question",
+    "file": "/assets/audio/quiz_7.mp3"
+  },
   "reflect_1": {
-    "text": "Great work completing the module! In your own words, explain what an intersection is and how angles, slopes, or equations help us find where two paths meet.",
+    "text": "Great work finishing the School Club Challenge! In your own words, explain what set intersection A intersect B means using a real-life example.",
     "style": "thinking",
     "file": "/assets/audio/reflect_1.mp3"
   },
@@ -148,17 +166,17 @@ export const AUDIO_MAP = {
     "file": "/assets/audio/cheer_sim.mp3"
   },
   "cheer_target": {
-    "text": "Target locked! Both lines intersect cleanly!",
+    "text": "Spot on! You locked in the intersection!",
     "style": "celebration",
     "file": "/assets/audio/cheer_target.mp3"
   },
   "cheer_quiz": {
-    "text": "Correct! Great intersection math!",
+    "text": "Excellent! You found the common elements!",
     "style": "celebration",
     "file": "/assets/audio/cheer_quiz.mp3"
   },
   "instruct_retry": {
-    "text": "Not quite!",
+    "text": "Not quite! Look for the elements present in BOTH sets.",
     "style": "encouragement",
     "file": "/assets/audio/instruct_retry.mp3"
   },

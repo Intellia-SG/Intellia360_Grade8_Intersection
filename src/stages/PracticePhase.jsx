@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { PRACTICE_WORLDS, makeQuestion } from '../mathData.js';
+import confetti from 'canvas-confetti';
+import { FINAL_ASSESSMENT_QUESTIONS } from '../mathData.js';
 import { IntersectionDiagram } from '../components/IntersectionDiagram.jsx';
 import { HintPanel } from '../components/ui/CommonUI.jsx';
+import { RoboMascot } from '../components/Mascot.jsx';
 import { narrate, stopNarration } from '../utils/audio.js';
 import { practiceQuestionNarration, practiceFeedbackNarration } from '../utils/narration.js';
 
@@ -9,9 +11,9 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 
 export function calcStars(score) {
   if (score == null) return 0;
-  if (score >= 8) return 3;
-  if (score >= 6) return 2;
-  if (score >= 4) return 1;
+  if (score >= 6) return 3;
+  if (score >= 4) return 2;
+  if (score >= 2) return 1;
   return 0;
 }
 
@@ -23,92 +25,173 @@ export function PracticePhase({
   muted,
   xp,
   streak,
-  worldScores = Array(10).fill(null),
-  currentWorld = 0,
-  onSelectWorld,
-  onRetryWorld,
   onAnswerQuestion,
+  onRestartQuiz,
   onGoReflect
 }) {
+  const totalQ = FINAL_ASSESSMENT_QUESTIONS.length;
   const [qIndex, setQIndex] = useState(0);
-  const [qData, setQData] = useState(() => makeQuestion(currentWorld));
   const [selectedIdx, setSelectedIdx] = useState(null);
-  const [attemptCount, setAttemptCount] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [feedbackModal, setFeedbackModal] = useState(null);
+  const [answersLog, setAnswersLog] = useState([]);
+  const [quizDone, setQuizDone] = useState(false);
 
-  const world = PRACTICE_WORLDS[currentWorld] || PRACTICE_WORLDS[0];
-  const totalStars = totalStarsEarned(worldScores);
-  const hasAnyCompleted = worldScores.some(s => s != null && s >= 4);
+  const qData = FINAL_ASSESSMENT_QUESTIONS[qIndex] || FINAL_ASSESSMENT_QUESTIONS[0];
 
   useEffect(() => {
-    setQData(makeQuestion(currentWorld));
     setSelectedIdx(null);
-    setAttemptCount(0);
     setShowHint(false);
     setFeedbackModal(null);
     return () => stopNarration();
-  }, [qIndex, currentWorld]);
+  }, [qIndex]);
 
   const handleSelectOption = (idx) => {
-    if (feedbackModal) return;
+    if (feedbackModal || quizDone) return;
     setSelectedIdx(idx);
     const isCorrect = idx === qData.correctIndex;
 
-    if (isCorrect) {
-      const earned = attemptCount === 0 ? 10 : 5;
+    if (onAnswerQuestion) {
       onAnswerQuestion({
         question: qData,
-        isCorrect: true,
-        attempt: attemptCount + 1,
+        isCorrect,
+        attempt: 1,
         usedHint: showHint
       });
-      narrate(practiceFeedbackNarration(true), !muted);
-      setFeedbackModal({
-        isCorrect: true,
-        xpEarned: earned,
-        explanation: qData.explanation
-      });
-    } else {
-      const nextAttempt = attemptCount + 1;
-      setAttemptCount(nextAttempt);
-      onAnswerQuestion({
-        question: qData,
-        isCorrect: false,
-        attempt: nextAttempt,
-        usedHint: showHint
-      });
-      narrate(practiceFeedbackNarration(false), !muted);
-      if (nextAttempt >= 2) {
-        setFeedbackModal({
-          isCorrect: false,
-          xpEarned: 0,
-          explanation: qData.explanation
-        });
-      }
     }
+
+    narrate(practiceFeedbackNarration(isCorrect), !muted);
+
+    setAnswersLog(prev => [
+      ...prev,
+      {
+        id: qData.id,
+        prompt: qData.prompt,
+        chosen: qData.options[idx],
+        correct: qData.options[qData.correctIndex],
+        isCorrect,
+        explanation: qData.explanation
+      }
+    ]);
+
+    setFeedbackModal({
+      isCorrect,
+      xpEarned: isCorrect ? 10 : 0,
+      explanation: qData.explanation
+    });
   };
 
   const handleContinue = () => {
     setFeedbackModal(null);
-    setSelectedIdx(null);
-    setAttemptCount(0);
-    setShowHint(false);
-    if (qIndex < 9) {
+    if (qIndex < totalQ - 1) {
       setQIndex(i => i + 1);
-      return;
-    }
-    const worldScore = worldScores[currentWorld] || 0;
-    if (worldScore < 4) {
-      onRetryWorld(currentWorld);
-      setQIndex(0);
-    } else if (currentWorld < 9) {
-      onSelectWorld(currentWorld + 1);
-      setQIndex(0);
     } else {
-      onGoReflect();
+      setQuizDone(true);
+      try { confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } }); } catch {}
     }
   };
+
+  const handleRestart = () => {
+    setQIndex(0);
+    setSelectedIdx(null);
+    setShowHint(false);
+    setFeedbackModal(null);
+    setAnswersLog([]);
+    setQuizDone(false);
+    if (onRestartQuiz) onRestartQuiz();
+  };
+
+  const correctCount = answersLog.filter(a => a.isCorrect).length;
+  const incorrectCount = answersLog.length - correctCount;
+  const percent = Math.round((correctCount / totalQ) * 100);
+
+  if (quizDone) {
+    const encourage =
+      correctCount >= 6
+        ? "Outstanding! You mastered Set Intersection (A ∩ B) like a pro!"
+        : correctCount >= 4
+        ? "Great effort! You understand common elements well — review any missed explanations below."
+        : "Good try! Review the explanations below and click Restart Quiz to boost your score!";
+
+    return (
+      <div className="phase-container practice-phase">
+        <div className="glass-card phase-card">
+          <div className="phase-header">
+            <div>
+              <span className="phase-tag">FINAL ASSESSMENT RESULTS</span>
+              <h2>Quiz Summary — Intersection of Sets</h2>
+            </div>
+            <RoboMascot mood={correctCount >= 4 ? 'celebrating' : 'encouraging'} size="small" />
+          </div>
+
+          <div className="cert-stats-row" style={{ marginBottom: 18 }}>
+            <div className="cert-stat-box">
+              <span className="stat-value" style={{ color: '#ffd54f' }}>{correctCount} / {totalQ}</span>
+              <span className="stat-label">Total Score ({percent}%)</span>
+            </div>
+            <div className="cert-stat-box">
+              <span className="stat-value" style={{ color: '#00e676' }}>{correctCount}</span>
+              <span className="stat-label">Correct Answers</span>
+            </div>
+            <div className="cert-stat-box">
+              <span className="stat-value" style={{ color: '#ff8a65' }}>{incorrectCount}</span>
+              <span className="stat-label">Incorrect Answers</span>
+            </div>
+          </div>
+
+          <div
+            style={{
+              padding: '12px 16px',
+              borderRadius: 14,
+              background: 'rgba(0, 229, 255, 0.1)',
+              border: '1px solid rgba(0, 229, 255, 0.35)',
+              color: '#ffffff',
+              fontWeight: 800,
+              textAlign: 'center',
+              marginBottom: 18
+            }}
+          >
+            🎉 {encourage}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+            {answersLog.map((item, i) => (
+              <div
+                key={item.id}
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: 12,
+                  background: item.isCorrect ? 'rgba(0, 230, 118, 0.1)' : 'rgba(255, 138, 101, 0.1)',
+                  border: `1px solid ${item.isCorrect ? 'rgba(0, 230, 118, 0.4)' : 'rgba(255, 138, 101, 0.4)'}`
+                }}
+              >
+                <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#ffffff', marginBottom: 4 }}>
+                  {item.isCorrect ? '✓' : '✕'} Q{i + 1}: {item.prompt}
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#cbd5e1' }}>
+                  Your answer: <strong>{item.chosen}</strong> · Correct: <strong style={{ color: '#86efac' }}>{item.correct}</strong>
+                </div>
+                <div style={{ fontSize: '0.83rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                  {item.explanation}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <button className="btn btn-secondary" onClick={handleRestart}>
+              <span>↻</span>
+              <span>Restart Quiz</span>
+            </button>
+            <button className="btn btn-primary" onClick={onGoReflect}>
+              <span>Continue to Reflect 📓</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="phase-container practice-phase">
@@ -124,137 +207,61 @@ export function PracticePhase({
             <span>{streak} Streak</span>
           </div>
           <div className="stat-pill" style={{ color: '#ffd54f' }}>
-            <span>⭐</span>
-            <span>{totalStars} / 30 Stars</span>
+            <span>📝</span>
+            <span>Final Assessment · Q{qIndex + 1} of {totalQ}</span>
           </div>
-          <div style={{ fontWeight: 800, fontSize: '0.92rem', color: 'var(--text-muted)', marginLeft: 'auto' }}>
-            Q{qIndex + 1} of 10 ({world.name})
-          </div>
-          {hasAnyCompleted && (
-            <button className="btn btn-primary" style={{ padding: '7px 16px', fontSize: '0.86rem' }} onClick={onGoReflect}>
-              Go to Reflect 📓 →
-            </button>
-          )}
-        </div>
-
-        {/* Horizontal 10-World Tour Map */}
-        <div className="world-map-wrapper">
-          <div className="world-map-header">
-            <span>🧭</span>
-            <h3>Intersection World Tour (10 Worlds · 100 Random Questions)</h3>
-          </div>
-
-          <div className="world-scroll-container">
-            {PRACTICE_WORLDS.map((w, idx) => {
-              const score = worldScores[idx];
-              const stars = calcStars(score);
-              const unlocked = idx === 0 || (worldScores[idx - 1] != null && worldScores[idx - 1] >= 4);
-              const isActive = idx === currentWorld;
-              const hasBonus = stars === 3;
-
-              return (
-                <div
-                  key={w.id}
-                  className={`world-card-chip ${isActive ? 'active-world' : ''} ${unlocked ? 'unlocked' : 'locked'}`}
-                  onClick={() => {
-                    if (!unlocked) return;
-                    onSelectWorld(idx);
-                    setQIndex(0);
-                  }}
-                  title={unlocked ? `World ${idx + 1}: ${w.name}` : 'Score ≥4/10 in previous world to unlock'}
-                >
-                  <div className="world-num-badge" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span>{w.icon} World {idx + 1}</span>
-                    {score != null && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onRetryWorld(idx);
-                          setQIndex(0);
-                        }}
-                        title="Retry with brand-new random questions"
-                        style={{ background: 'transparent', border: 'none', color: '#00e5ff', cursor: 'pointer', padding: 2, fontWeight: 900 }}
-                      >
-                        ↻
-                      </button>
-                    )}
-                  </div>
-                  <div className="world-landmark-title">{w.name}</div>
-                  <div className="world-country-name">{w.range}</div>
-                  {unlocked ? (
-                    <div className="world-stars-row">
-                      {[0, 1, 2].map(s => (
-                        <span key={s} style={{ color: s < stars ? '#ffd54f' : 'rgba(255,255,255,0.22)', fontSize: '0.95rem' }}>
-                          ★
-                        </span>
-                      ))}
-                      {score != null && (
-                        <span style={{ fontSize: '0.75rem', fontWeight: 800, marginLeft: 5, color: '#ffd54f' }}>
-                          {Math.min(10, score)}/10
-                        </span>
-                      )}
-                      {hasBonus && (
-                        <span style={{ fontSize: '0.7rem', marginLeft: 5, color: '#00e676', fontWeight: 800 }}>
-                          ★Mastered
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <div style={{ marginTop: 4, fontSize: '0.82rem', color: 'rgba(255,255,255,0.45)' }}>🔒 Need 4/10</div>
-                  )}
-                </div>
-              );
-            })}
+          <div style={{ fontWeight: 800, fontSize: '0.88rem', color: 'var(--text-muted)', marginLeft: 'auto' }}>
+            {qData.category}
           </div>
         </div>
 
-        {/* Question Card */}
+        {/* Question Progress Bar */}
+        <div className="question-progress-wrap">
+          <div className="question-progress-info">
+            <span>Question {qIndex + 1} of {totalQ}</span>
+            <span>{Math.round(((qIndex + 1) / totalQ) * 100)}%</span>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${((qIndex + 1) / totalQ) * 100}%` }} />
+          </div>
+        </div>
+
+        {/* Active Question Card */}
         <div className="question-renderer-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
             <span className="question-type-badge">{qData.ruleLabel}</span>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                className="chip-btn"
-                onClick={() => !muted && narrate(practiceQuestionNarration(qData.prompt), true)}
-                disabled={muted}
-              >
-                🔊 Read Question
-              </button>
-              <button className="chip-btn" onClick={() => setShowHint(h => !h)}>
-                💡 Hint
-              </button>
-            </div>
+            <button
+              className="chip-btn"
+              onClick={() => !muted && narrate(practiceQuestionNarration(qData.prompt, qData.id), true)}
+              disabled={muted}
+              style={{ fontSize: '0.82rem', padding: '5px 12px' }}
+            >
+              🔊 Read Question
+            </button>
           </div>
 
           <div className="question-visual-scaffold">
-            <IntersectionDiagram diagramData={qData.diagramData} size={195} />
+            <IntersectionDiagram diagramData={qData.diagramData} size={200} />
           </div>
 
-          <p className="question-text-title">{qData.prompt}</p>
-
-          <HintPanel hint={qData.hint} visible={showHint} />
-
-          {attemptCount === 1 && !feedbackModal && (
-            <div style={{ color: '#ff8a65', fontWeight: 800, fontSize: '0.9rem', textAlign: 'center' }}>
-              Not quite! Try once more — click 💡 Hint if you need a clue.
-            </div>
-          )}
+          <h3 className="question-text-title">{qData.prompt}</h3>
 
           <div className="mcq-options-grid">
             {qData.options.map((opt, idx) => {
-              const isChosenWrong = selectedIdx === idx && idx !== qData.correctIndex;
+              const isChosen = selectedIdx === idx;
+              const isCorrectChoice = idx === qData.correctIndex;
+              let statusClass = '';
+              if (feedbackModal) {
+                if (isCorrectChoice) statusClass = 'opt-correct';
+                else if (isChosen) statusClass = 'opt-wrong';
+              }
+
               return (
                 <button
                   key={idx}
                   disabled={!!feedbackModal}
                   onClick={() => handleSelectOption(idx)}
-                  className={`mcq-option-btn ${isChosenWrong ? 'animate-shake' : ''}`}
-                  style={
-                    isChosenWrong
-                      ? { borderColor: '#ef5350', background: 'rgba(239, 83, 80, 0.2)' }
-                      : undefined
-                  }
+                  className={`mcq-option-btn ${statusClass}`}
                 >
                   <span className="option-letter">{LETTERS[idx]}.</span>
                   <span>{opt}</span>
@@ -262,33 +269,33 @@ export function PracticePhase({
               );
             })}
           </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
+            <button className="btn btn-secondary" onClick={() => setShowHint(h => !h)} style={{ padding: '8px 16px', fontSize: '0.9rem' }}>
+              <span>💡</span>
+              <span>{showHint ? 'Hide Hint' : 'Need a Hint?'}</span>
+            </button>
+          </div>
+
+          <HintPanel hint={qData.hint} visible={showHint} />
         </div>
 
-        {/* ChanceQuest Feedback Modal */}
+        {/* Instant Feedback Modal */}
         {feedbackModal && (
-          <div className="feedback-overlay-backdrop" onClick={handleContinue}>
-            <div
-              className={`feedback-modal-card ${feedbackModal.isCorrect ? 'correct' : 'incorrect'}`}
-              onClick={e => e.stopPropagation()}
-            >
-              <span style={{ fontSize: '3.2rem' }}>{feedbackModal.isCorrect ? '🎉' : '🥺'}</span>
-              <h3 className="feedback-title">
-                {feedbackModal.isCorrect ? 'Case Solved!' : 'Keep Investigating!'}
-              </h3>
-              {feedbackModal.xpEarned > 0 && (
-                <div className="feedback-xp-burst">+{feedbackModal.xpEarned} XP</div>
+          <div className="feedback-modal-overlay">
+            <div className={`feedback-modal-card ${feedbackModal.isCorrect ? 'is-correct' : 'is-wrong'}`}>
+              <div className="feedback-emoji-big">
+                {feedbackModal.isCorrect ? '🎉' : '🔍'}
+              </div>
+              <h2 className="feedback-title">
+                {feedbackModal.isCorrect ? 'Excellent! You found the common elements!' : 'Not quite — check the intersection!'}
+              </h2>
+              {feedbackModal.isCorrect && (
+                <div className="feedback-xp-badge">+{feedbackModal.xpEarned} XP</div>
               )}
               <p className="feedback-explanation">{feedbackModal.explanation}</p>
               <button className="btn btn-primary" onClick={handleContinue}>
-                <span>
-                  {qIndex < 9
-                    ? 'Next Question'
-                    : (worldScores[currentWorld] || 0) < 4
-                    ? 'Retry World (Need 4/10)'
-                    : currentWorld < 9
-                    ? 'Unlock Next World'
-                    : 'Go to Reflect'}
-                </span>
+                <span>{qIndex < totalQ - 1 ? 'Next Question' : 'View Final Results'}</span>
                 <span>→</span>
               </button>
             </div>

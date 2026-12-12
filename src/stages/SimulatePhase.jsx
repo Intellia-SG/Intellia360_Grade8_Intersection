@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { RoboMascot } from '../components/Mascot.jsx';
+import { IntersectionDiagram } from '../components/IntersectionDiagram.jsx';
 import { HintPanel, FeedbackBanner } from '../components/ui/CommonUI.jsx';
 import { narrate, stopNarration, preloadNarration } from '../utils/audio.js';
 import { simulateActivityNarration, simulateSuccessNarration } from '../utils/narration.js';
@@ -8,24 +9,24 @@ import { simulateActivityNarration, simulateSuccessNarration } from '../utils/na
 const STATIONS = [
   {
     id: 1,
-    icon: "⚡",
-    tag: "Station 1 · Explore",
-    name: "Explore Lab",
-    desc: "Laser angles, animated drones & Venn sets"
+    icon: "🔮",
+    tag: "Station 1 · Interactive Venn",
+    name: "Interactive Venn Lab",
+    desc: "Explore Set A, Set B, A ∩ B & special cases"
   },
   {
     id: 2,
     icon: "🎯",
-    tag: "Station 2 · Construct",
-    name: "Try It Yourself",
-    desc: "Target locks, 90° bridges & break-even"
+    tag: "Station 2 · Learn by Doing",
+    name: "Learn by Doing",
+    desc: "Drag & drop, complete sets & find A ∩ B"
   },
   {
     id: 3,
-    icon: "🧩",
-    tag: "Station 3 · Reverse",
-    name: "Inverse Solver",
-    desc: "Live-reactive equations & collision shields"
+    icon: "🏆",
+    tag: "Station 3 · Challenge Zone",
+    name: "Challenge Zone",
+    desc: "Easy, Medium & Hard intersection challenges"
   }
 ];
 
@@ -33,118 +34,103 @@ const STATION_ACTIVITIES = {
   1: [
     {
       id: 1,
-      title: "Laser Angle Crossroads",
-      desc: "Drag the slider, toggle Auto-Sweep, or click sectors to explore angles — then enter the opposite and linear-pair angles to pulse & verify!",
-      type: "laser_angles"
+      title: "Cricket & Football Explorer",
+      desc: "Click Show Set A, Show Set B, or Show Intersection — and click any student name to see whether they belong to BOTH clubs!",
+      type: "venn_cricket"
     },
     {
       id: 2,
-      title: "Drone Flight Path Crossing",
-      desc: "Launch live animated drones along y = x + 1 and y = mx + c! Discover all 3 regimes: Single Crossing, Parallel (0 crossings), and Coincident (∞ crossings).",
-      type: "drone_grid"
+      title: "Build Club Venn (Music ∩ Dance)",
+      desc: "Toggle students between Music (A) and Dance (B) to see elements move into the exact Venn region, then verify n(A ∩ B) and n(A ∪ B)!",
+      type: "venn_builder"
     },
     {
       id: 3,
-      title: "Club Overlap Venn (A ∩ B)",
-      desc: "Toggle students between Coding (A) and Robotics (B) or click regions on the Venn diagram, then verify n(A ∩ B) and n(A ∪ B)!",
-      type: "venn_sets"
+      title: "Disjoint & Subset Cases",
+      desc: "Compare Normal Overlap, Disjoint Sets (no common elements), and Subsets (A ⊂ B) — then answer the quick check!",
+      type: "venn_cases"
     }
   ],
   2: [
     {
       id: 1,
-      title: "Target Coordinate Lock",
-      desc: "Path A is y = x + 1. Aim your Path B using slope m, intercept c, or direct grid clicks to lock onto all 3 glowing target beacons!",
-      type: "build_crossing"
+      title: "Drag & Sort into Venn Regions",
+      desc: "Pizza (A) = {Aarav, Kabir, Meera, Tanya} and Burgers (B) = {Kabir, Tanya, Dev, Nisha}. Drag or tap each student into the correct Venn region!",
+      type: "drag_sort"
     },
     {
       id: 2,
-      title: "Perpendicular Bridge Builder",
-      desc: "Canal A flows with slope m₁ = 2. Pick the exact bridge slope m₂ so your bridge meets the canal at 90° (m₁ × m₂ = -1), then run the stress test!",
-      type: "build_perp"
+      title: "Complete the Missing Set B",
+      desc: "Given Set A = {2, 4, 6, 8}, build Set B by picking numbers so that the intersection is exact: A ∩ B = {4, 8}!",
+      type: "complete_set"
     },
     {
       id: 3,
-      title: "Break-Even Simulator",
-      desc: "Cost is C = 2x + 12 and Revenue is R = 5x. Run the live sales sweep to watch Loss turn to Profit and lock the exact break-even intersection!",
-      type: "build_breakeven"
+      title: "Find A ∩ B (School Library)",
+      desc: "Storybooks (A) = {Sana, Rohan, Vivaan, Diya} and Comics (B) = {Vivaan, Diya, Arjun, Ira}. Select ONLY the students in A ∩ B!",
+      type: "find_common"
     }
   ],
   3: [
     {
       id: 1,
-      title: "Mystery Y-Intercept (c)",
-      desc: "Two paths cross at P(3, 7). Path A is y = 2x + 1 and Path B is y = -x + c. Watch Path B shift live as you solve backwards for c!",
-      targetAns: 10,
-      ask: "y-intercept (c)",
-      type: "inv_intercept",
-      hint: "Substitute P(3, 7) into y = -x + c → 7 = -3 + c → c = 10!"
+      title: "Easy · Small Number Sets",
+      desc: "Given Set A = {1, 3, 5, 7} and Set B = {2, 3, 5, 8}. Select the elements belonging to A ∩ B and submit!",
+      type: "chal_easy",
+      options: ["{3, 5}", "{1, 2, 3, 5}", "{1, 7}", "{2, 8}"],
+      correctIdx: 0,
+      explanation: "Look for numbers present in BOTH lists: 3 and 5 appear in Set A and Set B, so A ∩ B = {3, 5}."
     },
     {
       id: 2,
-      title: "Highway Crossing Algebra",
-      desc: "Two highways intersect so one angle is 105° and its vertically opposite angle is (3x + 15)°. Watch the sector adjust live as you solve for x!",
-      targetAns: 30,
-      ask: "value of x",
-      type: "inv_angle",
-      hint: "Vertically opposite angles are equal: 3x + 15 = 105 → 3x = 90 → x = 30!"
+      title: "Medium · Multi-Element Venn",
+      desc: "Inspect the multi-element Venn diagram for Set P and Set Q. Which set represents P ∩ Q?",
+      type: "chal_medium",
+      options: ["{10, 20}", "{4, 8, 12}", "{5, 15, 25}", "{4, 8, 10, 12, 20}"],
+      correctIdx: 0,
+      explanation: "Only the elements sitting inside the overlapping center region belong to both sets: P ∩ Q = {10, 20}."
     },
     {
       id: 3,
-      title: "Parallel Track Guard",
-      desc: "Track A follows y = 1.5x - 4 and Track B follows y = mx + 5. Enter slope m (e.g. 1.5 or 3/2) to eliminate the collision warning!",
-      targetAns: 1.5,
-      ask: "slope (m)",
-      type: "inv_parallel",
-      hint: "Parallel lines never intersect because their slopes match: m = 1.5 (or 3/2)!"
+      title: "Hard · Real-Life Word Problem",
+      desc: "In a Grade 8 class of 30 students, 18 like Cricket, 15 like Football, and 3 like neither. How many students like BOTH Cricket and Football?",
+      type: "chal_hard",
+      options: ["4 students", "6 students", "9 students", "12 students"],
+      correctIdx: 1,
+      explanation: "30 - 3 = 27 students like at least one sport. Since 18 + 15 = 33 counts the overlap twice, BOTH = 33 - 27 = 6 students!"
     }
   ]
 };
 
-const INITIAL_MEMBERS = [
-  { name: "Maya", inA: true, inB: true },
-  { name: "Leo", inA: true, inB: false },
-  { name: "Alex", inA: false, inB: true },
-  { name: "Sofia", inA: true, inB: true },
-  { name: "Noah", inA: true, inB: false },
-  { name: "Ava", inA: false, inB: true }
+const CRICKET_STUDENTS = [
+  { name: 'Rahul', inA: true, inB: false, x: 74, y: 84 },
+  { name: 'Sneha', inA: true, inB: false, x: 74, y: 120 },
+  { name: 'Priya', inA: true, inB: true, x: 140, y: 86 },
+  { name: 'Aman', inA: true, inB: true, x: 140, y: 118 },
+  { name: 'Riya', inA: false, inB: true, x: 206, y: 84 },
+  { name: 'Karan', inA: false, inB: true, x: 206, y: 120 }
 ];
 
-const TARGET_BEACONS = [
-  { id: 1, x: 2, y: 3, label: "Beacon 1: P(2, 3)" },
-  { id: 2, x: -1, y: 0, label: "Beacon 2: P(-1, 0)" },
-  { id: 3, x: 3, y: 4, label: "Beacon 3: P(3, 4)" }
+const INITIAL_MUSIC_DANCE = [
+  { name: "Neha", inA: true, inB: false },
+  { name: "Pooja", inA: true, inB: true },
+  { name: "Aditya", inA: true, inB: false },
+  { name: "Sam", inA: true, inB: true },
+  { name: "Kunal", inA: false, inB: true },
+  { name: "Tara", inA: false, inB: true }
 ];
 
-const PERP_CHOICES = [
-  { label: "-2", val: -2 },
-  { label: "-1", val: -1 },
-  { label: "-1/2", val: -0.5 },
-  { label: "0", val: 0 },
-  { label: "1/2", val: 0.5 },
-  { label: "2", val: 2 }
+const FOOD_STUDENTS = [
+  { name: 'Aarav', expected: 'onlyA' },
+  { name: 'Kabir', expected: 'both' },
+  { name: 'Meera', expected: 'onlyA' },
+  { name: 'Tanya', expected: 'both' },
+  { name: 'Dev', expected: 'onlyB' },
+  { name: 'Nisha', expected: 'onlyB' }
 ];
 
-function parseNumOrFraction(raw) {
-  const s = String(raw || '').trim();
-  if (!s) return NaN;
-  if (s.includes('/')) {
-    const parts = s.split('/');
-    if (parts.length !== 2) return NaN;
-    const num = parseFloat(parts[0]);
-    const den = parseFloat(parts[1]);
-    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return NaN;
-    return num / den;
-  }
-  return parseFloat(s);
-}
-
-function formatLineEq(m, c) {
-  const mStr = m === 1 ? 'x' : m === -1 ? '-x' : m === 0 ? '' : `${m}x`;
-  if (m === 0) return `y = ${c}`;
-  if (c === 0) return `y = ${mStr}`;
-  return `y = ${mStr} ${c > 0 ? `+ ${c}` : `- ${Math.abs(c)}`}`;
-}
+const LIBRARY_CANDIDATES = ['Sana', 'Rohan', 'Vivaan', 'Diya', 'Arjun', 'Ira'];
+const LIBRARY_COMMON = ['Vivaan', 'Diya'];
 
 export function SimulatePhase({
   muted,
@@ -161,123 +147,50 @@ export function SimulatePhase({
     3: [false, false, false]
   });
 
-  // Station 1.1: Laser Angle Crossroads
-  const [laserAngle, setLaserAngle] = useState(60);
-  const [selectedSector, setSelectedSector] = useState('vertical');
-  const [autoSweep, setAutoSweep] = useState(false);
-  const [angleModesHit, setAngleModesHit] = useState({ acute: true, right: false, obtuse: false });
-  const [oppInput, setOppInput] = useState('');
-  const [adjInput, setAdjInput] = useState('');
-  const [laserFeedback, setLaserFeedback] = useState(null);
+  // Station 1.1: Cricket & Football Venn
+  const [vennFilter, setVennFilter] = useState('none'); // 'none' | 'A' | 'B' | 'both'
+  const [clickedStudent, setClickedStudent] = useState(null);
 
-  // Station 1.2: Drone Flight Path Crossing
-  const [droneM, setDroneM] = useState(-1);
-  const [droneC, setDroneC] = useState(3);
-  const [droneAnimating, setDroneAnimating] = useState(false);
-  const [droneProgress, setDroneProgress] = useState(1);
-  const [droneRegimes, setDroneRegimes] = useState({ intersect: false, parallel: false, coincident: false });
-  const [flightLog, setFlightLog] = useState([]);
-  const [droneFeedback, setDroneFeedback] = useState(null);
-
-  // Station 1.3: Venn Set Lab
-  const [members, setMembers] = useState(INITIAL_MEMBERS);
+  // Station 1.2: Club Venn Builder
+  const [members, setMembers] = useState(INITIAL_MUSIC_DANCE);
   const [selectedVennRegion, setSelectedVennRegion] = useState('both');
   const [vennInterInput, setVennInterInput] = useState('');
   const [vennUnionInput, setVennUnionInput] = useState('');
-  const [vennFeedback, setVennFeedback] = useState(null);
+  const [builderFeedback, setBuilderFeedback] = useState(null);
 
-  // Station 2.1: Target Coordinate Lock (3 Beacons)
-  const [beaconIdx, setBeaconIdx] = useState(0);
-  const [lockedBeacons, setLockedBeacons] = useState([false, false, false]);
-  const [buildM, setBuildM] = useState(0);
-  const [buildC, setBuildC] = useState(1);
-  const [beamPulse, setBeamPulse] = useState(false);
-  const [buildFeedback, setBuildFeedback] = useState(null);
+  // Station 1.3: Disjoint & Subset Cases
+  const [specialCase, setSpecialCase] = useState('overlap'); // 'overlap' | 'disjoint' | 'subset'
+  const [caseAnswer, setCaseAnswer] = useState(null);
+  const [caseFeedback, setCaseFeedback] = useState(null);
 
-  // Station 2.2: Perpendicular Bridge Builder
-  const [bridgeM, setBridgeM] = useState(0.5);
-  const [bridgeTesting, setBridgeTesting] = useState(false);
-  const [bridgeFeedback, setBridgeFeedback] = useState(null);
+  // Station 2.1: Drag & Sort into Venn Regions
+  const [placements, setPlacements] = useState({}); // { name: 'onlyA' | 'both' | 'onlyB' }
+  const [activeCard, setActiveCard] = useState(null);
+  const [dragFeedback, setDragFeedback] = useState(null);
 
-  // Station 2.3: Break-Even Simulator
-  const [fairX, setFairX] = useState(2);
-  const [sweepingSales, setSweepingSales] = useState(false);
-  const [beXInput, setBeXInput] = useState('');
-  const [beDollarInput, setBeDollarInput] = useState('');
-  const [fairFeedback, setFairFeedback] = useState(null);
+  // Station 2.2: Complete Missing Set B
+  const [pickedB, setPickedB] = useState([]);
+  const [completeFeedback, setCompleteFeedback] = useState(null);
 
-  // Station 3: Inverse Solver
-  const [reverseAnswer, setReverseAnswer] = useState('');
-  const [reverseFeedback, setReverseFeedback] = useState(null);
+  // Station 2.3: Find A ∩ B
+  const [pickedLib, setPickedLib] = useState([]);
+  const [libFeedback, setLibFeedback] = useState(null);
+
+  // Station 3: Challenge Zone (Easy, Medium, Hard)
+  const [chalSelected, setChalSelected] = useState({ 0: null, 1: null, 2: null });
+  const [chalFeedback, setChalFeedback] = useState({ 0: null, 1: null, 2: null });
   const [showHint, setShowHint] = useState(false);
-
-  const rafRef = useRef(null);
-  const sweepDirRef = useRef(1);
-  const beaconTimerRef = useRef(null);
 
   const currentActivity = STATION_ACTIVITIES[station][actIdx];
   const allStationsDone = completedStations.every(Boolean);
 
-  // Clean animations on tab/station change & trigger voice narration
   useEffect(() => {
-    setAutoSweep(false);
-    setDroneAnimating(false);
-    setSweepingSales(false);
-    setBeamPulse(false);
-    setBridgeTesting(false);
-    setReverseAnswer('');
-    setReverseFeedback(null);
     setShowHint(false);
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    if (beaconTimerRef.current) clearTimeout(beaconTimerRef.current);
-
     const segs = simulateActivityNarration(station, actIdx);
     if (segs.length) narrate(segs, !muted);
     if (actIdx < 2) preloadNarration(simulateActivityNarration(station, actIdx + 1));
-    return () => {
-      stopNarration();
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (beaconTimerRef.current) clearTimeout(beaconTimerRef.current);
-    };
+    return () => stopNarration();
   }, [station, actIdx, muted]);
-
-  // Track acute / right / obtuse exploration automatically
-  useEffect(() => {
-    setAngleModesHit(prev => ({
-      acute: prev.acute || laserAngle < 90,
-      right: prev.right || laserAngle === 90,
-      obtuse: prev.obtuse || laserAngle > 90
-    }));
-  }, [laserAngle]);
-
-  // Auto-Sweep animation for Station 1.1
-  useEffect(() => {
-    if (!autoSweep || station !== 1 || actIdx !== 0) return;
-    const timer = setInterval(() => {
-      setLaserAngle(prev => {
-        let next = prev + sweepDirRef.current * 5;
-        if (next >= 155) { next = 155; sweepDirRef.current = -1; }
-        if (next <= 25) { next = 25; sweepDirRef.current = 1; }
-        return next;
-      });
-    }, 110);
-    return () => clearInterval(timer);
-  }, [autoSweep, station, actIdx]);
-
-  // Auto-Sweep sales simulation for Station 2.3
-  useEffect(() => {
-    if (!sweepingSales || station !== 2 || actIdx !== 2) return;
-    const timer = setInterval(() => {
-      setFairX(prev => {
-        if (prev >= 8) {
-          setSweepingSales(false);
-          return 8;
-        }
-        return prev + 1;
-      });
-    }, 450);
-    return () => clearInterval(timer);
-  }, [sweepingSales, station, actIdx]);
 
   const markActivityDone = (stNum, actIndex) => {
     setCompletedActs(prev => {
@@ -309,270 +222,156 @@ export function SimulatePhase({
     if (segs.length) narrate(segs, true);
   };
 
-  // Standard 1:1 coordinate map for 280x210 SVG (scale 16px/unit, -5..5 cleanly visible)
-  const mapX = (x) => 140 + x * 16;
-  const mapY = (y) => 105 - y * 16;
-
-  const lineEndpoints = (m, c) => {
-    const x1 = -8;
-    const y1 = m * x1 + c;
-    const x2 = 8;
-    const y2 = m * x2 + c;
-    return { x1: mapX(x1), y1: mapY(y1), x2: mapX(x2), y2: mapY(y2) };
-  };
-
-  const getCrossing = (m, c) => {
-    if (m === 1) return c === 1 ? { status: 'coincident' } : { status: 'parallel' };
-    const ix = Number(((c - 1) / (1 - m)).toFixed(2));
-    const iy = Number((ix + 1).toFixed(2));
-    return { status: 'intersect', x: ix, y: iy };
-  };
-
-  const droneRes = getCrossing(droneM, droneC);
-  const buildRes = getCrossing(buildM, buildC);
-
-  const angleBetween = (m1, m2) => {
-    if (1 + m1 * m2 === 0) return 90;
-    const rad = Math.atan(Math.abs((m1 - m2) / (1 + m1 * m2)));
-    return Number(((rad * 180) / Math.PI).toFixed(1));
-  };
-
-  // Station 1.1 Check
-  const handleLaserVerify = () => {
-    setAutoSweep(false);
-    const opp = parseFloat(oppInput);
-    const adj = parseFloat(adjInput);
-    const expectedAdj = 180 - laserAngle;
-    if (opp === laserAngle && adj === expectedAdj) {
-      setLaserFeedback({
-        success: true,
-        text: `⚡ Verified! Opposite angles match (${laserAngle}° = ${laserAngle}°) and linear pairs sum to 180° (${laserAngle}° + ${expectedAdj}° = 180°)!`
-      });
-      narrate(simulateSuccessNarration('sim'), !muted);
-      markActivityDone(1, 0);
-    } else {
-      setLaserFeedback({
-        success: false,
-        text: `Check your angle at α = ${laserAngle}°! Opposite = α, and Linear Pair = 180° - α.`
-      });
+  // Handlers for Station 1.1
+  const handleSelectCricketStudent = (stu) => {
+    setClickedStudent(stu);
+    if (stu.inA && stu.inB) {
+      setVennFilter('both');
     }
   };
 
-  // Station 1.2 Launch Drones
-  const handleLaunchDrones = () => {
-    if (droneAnimating) return;
-    setDroneAnimating(true);
-    setDroneProgress(0);
-    setDroneFeedback(null);
-    const start = performance.now();
-    const duration = 850;
-    const snapshotM = droneM;
-    const snapshotC = droneC;
-    const res = getCrossing(snapshotM, snapshotC);
-
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / duration);
-      setDroneProgress(t);
-      if (t < 1) {
-        rafRef.current = requestAnimationFrame(step);
-      } else {
-        setDroneAnimating(false);
-        const regimeLabel =
-          res.status === 'parallel'
-            ? 'Parallel (0 pts)'
-            : res.status === 'coincident'
-            ? 'Coincident (∞ pts)'
-            : `Cross P(${res.x}, ${res.y})`;
-        setFlightLog(prev => [
-          { id: prev.length + 1, eq: formatLineEq(snapshotM, snapshotC), result: regimeLabel, status: res.status },
-          ...prev
-        ].slice(0, 5));
-
-        const updatedRegimes = { ...droneRegimes, [res.status]: true };
-        setDroneRegimes(updatedRegimes);
-        const hitCount = Object.values(updatedRegimes).filter(Boolean).length;
-        if (hitCount === 3) {
-          setDroneFeedback({
-            success: true,
-            text: '🛸 All 3 intersection regimes discovered (Single Point, Parallel, Coincident)!'
-          });
-          narrate(simulateSuccessNarration('sim'), !muted);
-          markActivityDone(1, 1);
-        } else {
-          const missing = [
-            !updatedRegimes.intersect && 'Crossing (m ≠ 1)',
-            !updatedRegimes.parallel && 'Parallel (m = 1, c ≠ 1)',
-            !updatedRegimes.coincident && 'Coincident (m = 1, c = 1)'
-          ].filter(Boolean);
-          setDroneFeedback({
-            success: true,
-            text: `Flight logged: ${regimeLabel}! Still to discover: ${missing.join(' · ')}`
-          });
-        }
-      }
-    };
-    rafRef.current = requestAnimationFrame(step);
-  };
-
-  // Station 1.3 Venn Verify
+  // Handlers for Station 1.2
   const handleToggleMember = (idx, group) => {
-    setVennFeedback(null);
+    setBuilderFeedback(null);
     setMembers(prev => prev.map((m, i) => (i === idx ? { ...m, [group]: !m[group] } : m)));
   };
 
-  const handleVerifyVenn = () => {
+  const handleVerifyBuilder = () => {
     const bothCount = members.filter(m => m.inA && m.inB).length;
     const unionCount = members.filter(m => m.inA || m.inB).length;
     const iVal = parseInt(vennInterInput, 10);
     const uVal = parseInt(vennUnionInput, 10);
     if (iVal === bothCount && uVal === unionCount) {
-      setVennFeedback({
+      setBuilderFeedback({
         success: true,
-        text: `🔍 Exact Set Telemetry! n(A ∩ B) = ${bothCount} and n(A ∪ B) = ${unionCount}!`
+        text: `Excellent! You found the common elements: n(A ∩ B) = ${bothCount} and total union n(A ∪ B) = ${unionCount}.`
+      });
+      narrate(simulateSuccessNarration('sim'), !muted);
+      markActivityDone(1, 1);
+    } else {
+      setBuilderFeedback({
+        success: false,
+        text: "Not quite! Count how many students sit in the gold overlapping middle (A ∩ B) and how many are inside either circle."
+      });
+    }
+  };
+
+  // Handlers for Station 1.3
+  const handleCheckCase = (idx) => {
+    setCaseAnswer(idx);
+    if (idx === 0) {
+      setCaseFeedback({
+        success: true,
+        text: "Excellent! Disjoint sets share zero elements, so their intersection is the empty set ∅."
       });
       narrate(simulateSuccessNarration('sim'), !muted);
       markActivityDone(1, 2);
     } else {
-      setVennFeedback({
+      setCaseFeedback({
         success: false,
-        text: `Count carefully from your diagram! Intersection (gold center) = ${bothCount}, Union (A or B) = ${unionCount}.`
+        text: "Not quite! Check the Disjoint diagram — the circles do not touch at all, so they have zero common elements."
       });
     }
   };
 
-  // Station 2.1 Target Coordinate Lock
-  const activeBeacon = TARGET_BEACONS[beaconIdx];
-
-  const handleBuildGridClick = (gx, gy) => {
-    setBuildC(Math.max(-8, Math.min(8, gy - buildM * gx)));
-    setBuildFeedback(null);
-    setBeamPulse(false);
+  // Handlers for Station 2.1 (Drag & Drop + Click-to-Place)
+  const placeStudent = (name, zone) => {
+    if (!name) return;
+    setPlacements(prev => ({ ...prev, [name]: zone }));
+    setActiveCard(null);
+    setDragFeedback(null);
   };
 
-  const handleTestTargetLine = () => {
-    if (buildM === 1 && buildC === 1) {
-      setBuildFeedback({ success: false, text: "Coincident line! Pick a slope m ≠ 1 so Path B crosses Path A at a single point." });
+  const handleCheckSort = () => {
+    if (Object.keys(placements).length < FOOD_STUDENTS.length) {
+      setDragFeedback({ success: false, text: "Place all 6 students into a Venn region first!" });
       return;
     }
-    if (buildM === 1) {
-      setBuildFeedback({ success: false, text: "Slope m = 1 runs parallel to Path A — they never intersect!" });
-      return;
-    }
-    const yAtTarget = buildM * activeBeacon.x + buildC;
-    if (yAtTarget === activeBeacon.y) {
-      setBeamPulse(true);
-      const nextLocked = [...lockedBeacons];
-      nextLocked[beaconIdx] = true;
-      setLockedBeacons(nextLocked);
-      const lockedTotal = nextLocked.filter(Boolean).length;
+    const allCorrect = FOOD_STUDENTS.every(s => placements[s.name] === s.expected);
+    if (allCorrect) {
+      setDragFeedback({ success: true, text: "Excellent! You found the common elements (Kabir and Tanya belong to Pizza ∩ Burgers)." });
       narrate(simulateSuccessNarration('target'), !muted);
-
-      if (lockedTotal === TARGET_BEACONS.length) {
-        setBuildFeedback({
-          success: true,
-          text: `🎉 All 3 Target Beacons Locked! Path A and Path B intersected right on ${activeBeacon.label}!`
-        });
-        markActivityDone(2, 0);
-      } else {
-        const nextIdx = nextLocked.findIndex(v => !v);
-        setBuildFeedback({
-          success: true,
-          text: `🎯 ${activeBeacon.label} locked! Advancing radar to ${TARGET_BEACONS[nextIdx].label}!`
-        });
-        beaconTimerRef.current = setTimeout(() => {
-          setBeaconIdx(nextIdx);
-          setBeamPulse(false);
-        }, 1100);
-      }
+      markActivityDone(2, 0);
     } else {
-      setBuildFeedback({
-        success: false,
-        text: `At x = ${activeBeacon.x}, your line gives y = ${yAtTarget}, but we need ${activeBeacon.y}. Adjust m or c (or click (${activeBeacon.x}, ${activeBeacon.y}) on the grid)!`
-      });
+      setDragFeedback({ success: false, text: "Not quite! Look for the elements present in BOTH sets." });
     }
   };
 
-  // Station 2.2 Bridge Stress Test
-  const handleTestBridge = () => {
-    setBridgeTesting(true);
-    setTimeout(() => setBridgeTesting(false), 700);
-    if (bridgeM === -0.5) {
-      setBridgeFeedback({
+  const handleResetSort = () => {
+    setPlacements({});
+    setActiveCard(null);
+    setDragFeedback(null);
+  };
+
+  // Handlers for Station 2.2 (Complete Missing Set B)
+  const toggleBNum = (n) => {
+    setCompleteFeedback(null);
+    setPickedB(prev => (prev.includes(n) ? prev.filter(x => x !== n) : [...prev, n]));
+  };
+
+  const handleCheckSetB = () => {
+    const setA = [2, 4, 6, 8];
+    const common = pickedB.filter(n => setA.includes(n)).sort((a, b) => a - b);
+    const hasExtraFromNonA = pickedB.some(n => !setA.includes(n));
+    if (common.length === 2 && common[0] === 4 && common[1] === 8 && pickedB.length >= 2) {
+      setCompleteFeedback({
         success: true,
-        text: "🎉 90° Perpendicular Bridge Locked! m₁ × m₂ = 2 × (-1/2) = -1 passes the stress test!"
+        text: hasExtraFromNonA
+          ? "Excellent! You found the common elements — A ∩ B = {4, 8}!"
+          : "Excellent! You found the common elements — A ∩ B = {4, 8}!"
       });
       narrate(simulateSuccessNarration('target'), !muted);
       markActivityDone(2, 1);
     } else {
-      const prod = Number((2 * bridgeM).toFixed(2));
-      setBridgeFeedback({
+      setCompleteFeedback({
         success: false,
-        text: `Bridge skewed at ${angleBetween(2, bridgeM)}°! 2 × (${bridgeM}) = ${prod}, but perpendicular crossings require m₁ × m₂ = -1.`
+        text: "Not quite! Make sure Set B includes 4 and 8, and does NOT include 2 or 6 (otherwise A ∩ B changes!)."
       });
     }
   };
 
-  // Station 2.3 Break-Even Check
-  const handleTestBreakEven = () => {
-    const xGuess = parseFloat(beXInput);
-    const dGuess = parseFloat(beDollarInput);
-    if (xGuess === 4 && dGuess === 20) {
-      setFairX(4);
-      setFairFeedback({
-        success: true,
-        text: "🎉 Break-Even Intersection Locked! At x = 4 items, Cost = Revenue = $20 (Net Profit = $0)!"
-      });
+  // Handlers for Station 2.3 (Find A ∩ B)
+  const toggleLib = (name) => {
+    setLibFeedback(null);
+    setPickedLib(prev => (prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]));
+  };
+
+  const handleCheckLib = () => {
+    const ok = pickedLib.length === LIBRARY_COMMON.length && LIBRARY_COMMON.every(n => pickedLib.includes(n));
+    if (ok) {
+      setLibFeedback({ success: true, text: "Excellent! You found the common elements: Storybooks ∩ Comics = {Vivaan, Diya}." });
       narrate(simulateSuccessNarration('target'), !muted);
       markActivityDone(2, 2);
     } else {
-      setFairFeedback({
-        success: false,
-        text: "Step x to where the Cost line (2x + 12) crosses Revenue (5x), then enter both x and the dollar value!"
-      });
+      setLibFeedback({ success: false, text: "Not quite! Look for the elements present in BOTH sets." });
     }
   };
 
-  // Station 3 Check
-  const handleReverseCheck = () => {
-    const num = parseNumOrFraction(reverseAnswer);
-    if (Number.isFinite(num) && Math.abs(num - currentActivity.targetAns) < 0.01) {
-      setReverseFeedback({
-        success: true,
-        text: `🎉 Solved! ${currentActivity.ask} = ${currentActivity.targetAns} snaps the intersection cleanly into place!`
-      });
+  // Handlers for Station 3 (Challenge Zone)
+  const handleSubmitChallenge = () => {
+    const chosen = chalSelected[actIdx];
+    if (chosen === null) {
+      setChalFeedback(prev => ({
+        ...prev,
+        [actIdx]: { success: false, text: "Select an answer option first, then click Submit Answer!" }
+      }));
+      return;
+    }
+    const isOk = chosen === currentActivity.correctIdx;
+    if (isOk) {
+      setChalFeedback(prev => ({
+        ...prev,
+        [actIdx]: { success: true, text: `🎉 Correct! ${currentActivity.explanation}` }
+      }));
       narrate(simulateSuccessNarration('sim'), !muted);
       markActivityDone(3, actIdx);
     } else {
-      setReverseFeedback({
-        success: false,
-        text: `Not quite — watch how your value shifts the diagram, or click Hint to check the algebra!`
-      });
+      setChalFeedback(prev => ({
+        ...prev,
+        [actIdx]: { success: false, text: `Not quite! Look closely at the sets and try again — or use the Hint below.` }
+      }));
     }
   };
-
-  const renderCoordGridLines = (clipId) => (
-    <>
-      <defs>
-        <clipPath id={clipId}><rect x="16" y="10" width="248" height="190" rx="8" /></clipPath>
-      </defs>
-      {[-6, -4, -2, 2, 4, 6].map(g => (
-        <React.Fragment key={g}>
-          <line x1={mapX(g)} y1="10" x2={mapX(g)} y2="200" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-          {Math.abs(g) <= 4 && (
-            <>
-              <line x1="16" y1={mapY(g)} x2="264" y2={mapY(g)} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-              <text x={mapX(g)} y="118" fill="rgba(255,255,255,0.48)" fontSize="9.5" textAnchor="middle">{g}</text>
-              <text x="134" y={mapY(g) + 3} fill="rgba(255,255,255,0.48)" fontSize="9.5" textAnchor="end">{g}</text>
-            </>
-          )}
-        </React.Fragment>
-      ))}
-      <line x1="16" y1="105" x2="264" y2="105" stroke="rgba(255,255,255,0.38)" strokeWidth="1.5" />
-      <line x1="140" y1="10" x2="140" y2="200" stroke="rgba(255,255,255,0.38)" strokeWidth="1.5" />
-      <text x="256" y="100" fill="rgba(255,255,255,0.55)" fontSize="9.5" fontWeight="800">x</text>
-      <text x="146" y="21" fill="rgba(255,255,255,0.55)" fontSize="9.5" fontWeight="800">y</text>
-    </>
-  );
 
   const stationDoneActsCount = completedActs[station].filter(Boolean).length;
 
@@ -582,10 +381,10 @@ export function SimulatePhase({
         {/* Top Bar with 3 Station Hub Cards */}
         <div className="simulate-phase-top-bar">
           <div>
-            <span className="phase-tag">PHASE 3 — SIMULATE</span>
+            <span className="phase-tag">PHASE 3 — INTERACTIVE LAB &amp; CHALLENGES</span>
             <h2 className="simulate-main-title">The Intersection Lab</h2>
             <p className="simulate-tagline">
-              Run interactive experiments, animate live crossings, and solve all 3 stations to unlock the 10-World Practice Tour!
+              Explore interactive Venn diagrams, practice by sorting sets, and conquer the Challenge Zone to unlock the Final Quiz!
             </p>
           </div>
 
@@ -632,322 +431,209 @@ export function SimulatePhase({
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span className={`lab-hud-pill ${stationDoneActsCount === 3 ? 'is-complete' : ''}`}>
-                Station {station}: {stationDoneActsCount} / 3 Labs
+                Station {station}: {stationDoneActsCount} / 3 Complete
               </span>
               <button
                 className="chip-btn"
                 onClick={replayAudio}
                 disabled={muted}
-                title="Replay Activity Audio"
+                title="Replay Audio"
               >
                 🔊 Listen
               </button>
             </div>
           </div>
 
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', fontWeight: 700, margin: 0 }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.98rem', fontWeight: 700, margin: 0 }}>
             {currentActivity.desc}
           </p>
 
-          {/* ==================== STATION 1 ACTIVITY 1: LASER ANGLES ==================== */}
-          {station === 1 && currentActivity.type === 'laser_angles' && (
+          {/* ==================== STATION 1.1: CRICKET & FOOTBALL INTERACTIVE VENN ==================== */}
+          {station === 1 && currentActivity.type === 'venn_cricket' && (
             <div className="lab-stage-frame">
               <div className="lab-hud-bar">
                 <span className={`lab-hud-pill ${completedActs[1][0] ? 'is-complete' : ''}`}>
-                  🎯 Modes Explored: {Object.values(angleModesHit).filter(Boolean).length} / 3
+                  🏏 Viewing: {vennFilter === 'A' ? 'Set A (Cricket)' : vennFilter === 'B' ? 'Set B (Football)' : vennFilter === 'both' ? 'Intersection A ∩ B' : 'Full Venn Diagram'}
                 </span>
                 <span className="lab-hud-pill">
-                  α = {laserAngle}° · Adjacent = {180 - laserAngle}°
+                  A ∩ B = &#123;Priya, Aman&#125;
                 </span>
               </div>
 
               <div className="lab-controls-strip">
-                <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>Laser Angle α:</span>
-                <input
-                  type="range"
-                  min="20"
-                  max="160"
-                  step="5"
-                  value={laserAngle}
-                  onChange={e => { setAutoSweep(false); setLaserAngle(Number(e.target.value)); setLaserFeedback(null); }}
-                  className="slider-input"
-                  style={{ width: 170 }}
-                />
-                <span style={{ fontWeight: 900, color: '#ffd54f', minWidth: 38 }}>{laserAngle}°</span>
-                {[35, 60, 90, 135].map(preset => (
-                  <button
-                    key={preset}
-                    onClick={() => { setAutoSweep(false); setLaserAngle(preset); setLaserFeedback(null); }}
-                    className={`chip-btn ${laserAngle === preset ? 'active' : ''}`}
-                  >{preset}°</button>
-                ))}
                 <button
-                  onClick={() => setAutoSweep(s => !s)}
-                  className={`chip-btn ${autoSweep ? 'active' : ''}`}
-                >
-                  {autoSweep ? '⏸ Pause Sweep' : '▶ Auto-Sweep'}
-                </button>
+                  className={`chip-btn ${vennFilter === 'A' ? 'active' : ''}`}
+                  onClick={() => setVennFilter('A')}
+                >Show Set A (Cricket)</button>
+                <button
+                  className={`chip-btn ${vennFilter === 'B' ? 'active' : ''}`}
+                  onClick={() => setVennFilter('B')}
+                >Show Set B (Football)</button>
+                <button
+                  className={`chip-btn ${vennFilter === 'both' ? 'active' : ''}`}
+                  onClick={() => {
+                    setVennFilter('both');
+                    narrate(simulateSuccessNarration('sim'), !muted);
+                    markActivityDone(1, 0);
+                  }}
+                >✨ Show Intersection (A ∩ B)</button>
+                <button
+                  className="chip-btn"
+                  onClick={() => { setVennFilter('none'); setClickedStudent(null); }}
+                >↻ Reset</button>
               </div>
 
               <div className="lab-two-col">
-                {(() => {
-                  const rad = (laserAngle * Math.PI) / 180;
-                  const cx = 140;
-                  const cy = 105;
-                  const dx = 104 * Math.cos(rad);
-                  const dy = 104 * Math.sin(rad);
-                  const b1 = rad / 2;
-                  const b2 = Math.PI + rad / 2;
-                  const b3 = (rad + Math.PI) / 2;
+                <div className="interactive-svg-stage" style={{ padding: 12 }}>
+                  <svg width="280" height="205" viewBox="0 0 280 205" style={{ maxWidth: '100%', height: 'auto' }}>
+                    <text x="80" y="22" fill="#38bdf8" fontSize="12.5" fontWeight="900" textAnchor="middle">Cricket (A)</text>
+                    <text x="200" y="22" fill="#c084fc" fontSize="12.5" fontWeight="900" textAnchor="middle">Football (B)</text>
 
-                  return (
-                    <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                      <svg width="280" height="210" viewBox="0 0 280 210" style={{ maxWidth: '100%', height: 'auto' }}>
-                        <line x1="22" y1={cy} x2="258" y2={cy} stroke="#00e5ff" strokeWidth="4" strokeLinecap="round" />
-                        <line x1={cx - dx} y1={cy + dy} x2={cx + dx} y2={cy - dy} stroke="#ffd54f" strokeWidth="4" strokeLinecap="round" />
-                        <g onClick={() => setSelectedSector('vertical')} style={{ cursor: 'pointer' }}>
-                          <path
-                            d={`M ${cx + 38} ${cy} A 38 38 0 0 0 ${cx + 38 * Math.cos(rad)} ${cy - 38 * Math.sin(rad)} L ${cx} ${cy} Z`}
-                            fill={selectedSector === 'vertical' ? 'rgba(0,230,118,0.4)' : 'rgba(0,230,118,0.16)'}
-                            stroke="#00e676"
-                            strokeWidth={selectedSector === 'vertical' ? 3 : 2}
+                    <circle
+                      cx="104"
+                      cy="104"
+                      r="64"
+                      fill={vennFilter === 'A' ? 'rgba(56,189,248,0.34)' : 'rgba(56,189,248,0.12)'}
+                      stroke="#38bdf8"
+                      strokeWidth={vennFilter === 'A' ? 3.8 : 2.2}
+                    />
+                    <circle
+                      cx="176"
+                      cy="104"
+                      r="64"
+                      fill={vennFilter === 'B' ? 'rgba(192,132,252,0.34)' : 'rgba(192,132,252,0.12)'}
+                      stroke="#c084fc"
+                      strokeWidth={vennFilter === 'B' ? 3.8 : 2.2}
+                    />
+
+                    {/* Animated Highlighted Overlap Lens */}
+                    <path
+                      d="M 140 51.2 A 64 64 0 0 1 140 156.8 A 64 64 0 0 1 140 51.2 Z"
+                      fill={vennFilter === 'both' ? 'rgba(250,204,21,0.52)' : 'rgba(250,204,21,0.18)'}
+                      stroke="#facc15"
+                      strokeWidth={vennFilter === 'both' ? 3.8 : 2}
+                    />
+                    {vennFilter === 'both' && (
+                      <circle cx="140" cy="104" r="28" fill="rgba(250,204,21,0.22)" className="lab-pulse-ring" />
+                    )}
+
+                    {/* Clickable Student Elements Inside Exact Regions */}
+                    {CRICKET_STUDENTS.map(stu => {
+                      const isBoth = stu.inA && stu.inB;
+                      const isSelected = clickedStudent?.name === stu.name;
+                      const dimmed =
+                        (vennFilter === 'A' && !stu.inA) ||
+                        (vennFilter === 'B' && !stu.inB) ||
+                        (vennFilter === 'both' && !isBoth);
+
+                      return (
+                        <g
+                          key={stu.name}
+                          onClick={() => {
+                            handleSelectCricketStudent(stu);
+                            markActivityDone(1, 0);
+                          }}
+                          style={{ cursor: 'pointer', opacity: dimmed ? 0.35 : 1, transition: 'opacity 0.25s ease' }}
+                        >
+                          <rect
+                            x={stu.x - 25}
+                            y={stu.y - 11}
+                            width="50"
+                            height="21"
+                            rx="10"
+                            fill={isSelected ? '#facc15' : isBoth ? 'rgba(250,204,21,0.28)' : 'rgba(15,23,42,0.75)'}
+                            stroke={isSelected ? '#ffffff' : isBoth ? '#facc15' : 'rgba(255,255,255,0.25)'}
+                            strokeWidth="1.6"
                           />
-                          <path
-                            d={`M ${cx - 38} ${cy} A 38 38 0 0 0 ${cx - 38 * Math.cos(rad)} ${cy + 38 * Math.sin(rad)} L ${cx} ${cy} Z`}
-                            fill={selectedSector === 'vertical' ? 'rgba(0,230,118,0.4)' : 'rgba(0,230,118,0.16)'}
-                            stroke="#00e676"
-                            strokeWidth={selectedSector === 'vertical' ? 3 : 2}
-                          />
-                          <text x={cx + 66 * Math.cos(b1)} y={cy - 66 * Math.sin(b1) + 4} fill="#00e676" fontSize="13.5" fontWeight="900" textAnchor="middle">{laserAngle}°</text>
-                          <text x={cx + 66 * Math.cos(b2)} y={cy - 66 * Math.sin(b2) + 4} fill="#00e676" fontSize="13.5" fontWeight="900" textAnchor="middle">?</text>
+                          <text
+                            x={stu.x}
+                            y={stu.y + 3.5}
+                            fill={isSelected ? '#0a0a2e' : isBoth ? '#fef08a' : '#f1f5f9'}
+                            fontSize="11"
+                            fontWeight="900"
+                            textAnchor="middle"
+                          >{stu.name}</text>
                         </g>
-                        <g onClick={() => setSelectedSector('linear')} style={{ cursor: 'pointer' }}>
-                          <path
-                            d={`M ${cx + 30 * Math.cos(rad)} ${cy - 30 * Math.sin(rad)} A 30 30 0 0 0 ${cx - 30} ${cy} L ${cx} ${cy} Z`}
-                            fill={selectedSector === 'linear' ? 'rgba(255,64,129,0.42)' : 'rgba(255,64,129,0.18)'}
-                            stroke="#ff4081"
-                            strokeWidth={selectedSector === 'linear' ? 3 : 2}
-                          />
-                          <text x={cx + 62 * Math.cos(b3)} y={cy - 62 * Math.sin(b3) + 4} fill="#ff4081" fontSize="13.5" fontWeight="900" textAnchor="middle">?°</text>
-                        </g>
-                        {laserAngle === 90 && (
-                          <rect x={cx} y={cy - 18} width="18" height="18" fill="rgba(0,230,118,0.35)" stroke="#00e676" strokeWidth="2.5" />
-                        )}
-                        <circle cx={cx} cy={cy} r="10" fill="rgba(255,255,255,0.18)" className="lab-pulse-ring" />
-                        <circle cx={cx} cy={cy} r="5" fill="#ffffff" />
-                      </svg>
-                    </div>
-                  );
-                })()}
+                      );
+                    })}
+
+                    <text x="140" y="192" fill="#cbd5e1" fontSize="10.5" fontWeight="800" textAnchor="middle">
+                      Click any name inside the Venn diagram!
+                    </text>
+                  </svg>
+                </div>
 
                 <div className="formula-panel-card">
-                  <div className="lab-milestone-row">
-                    <div className={`lab-milestone-chip ${angleModesHit.acute ? 'hit' : ''}`}>✓ Acute (&lt;90°)</div>
-                    <div className={`lab-milestone-chip ${angleModesHit.right ? 'hit' : ''}`}>{angleModesHit.right ? '✓' : '○'} 90° Right</div>
-                    <div className={`lab-milestone-chip ${angleModesHit.obtuse ? 'hit' : ''}`}>{angleModesHit.obtuse ? '✓' : '○'} Obtuse (&gt;90°)</div>
-                  </div>
-
                   <div className="formula-row">
-                    <span className="formula-label">Vertically Opposite (°)</span>
-                    <input
-                      type="number"
-                      className="interactive-text-input"
-                      placeholder={`=${laserAngle}`}
-                      value={oppInput}
-                      onChange={e => setOppInput(e.target.value)}
-                      style={{ width: 84, textAlign: 'center' }}
-                    />
+                    <span className="formula-label" style={{ color: '#38bdf8' }}>Set A (Cricket)</span>
+                    <span className="formula-value">&#123;Rahul, Priya, Aman, Sneha&#125;</span>
                   </div>
                   <div className="formula-row">
-                    <span className="formula-label">Linear Pair Partner (°)</span>
-                    <input
-                      type="number"
-                      className="interactive-text-input"
-                      placeholder="180 - α"
-                      value={adjInput}
-                      onChange={e => setAdjInput(e.target.value)}
-                      style={{ width: 84, textAlign: 'center' }}
-                    />
+                    <span className="formula-label" style={{ color: '#c084fc' }}>Set B (Football)</span>
+                    <span className="formula-value">&#123;Priya, Aman, Riya, Karan&#125;</span>
                   </div>
                   <div className="formula-row highlight-row">
-                    <span className="formula-label">Crossing Type</span>
-                    <span className="formula-symbolic">{laserAngle === 90 ? 'Perpendicular ⊥ (90°)' : 'Oblique Crossing'}</span>
+                    <span className="formula-label" style={{ color: '#facc15' }}>Intersection A ∩ B</span>
+                    <span className="formula-symbolic">&#123;Priya, Aman&#125;</span>
                   </div>
-                  <button className="btn btn-primary" onClick={handleLaserVerify}>
-                    ⚡ Check &amp; Pulse Lasers
-                  </button>
+
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      background: clickedStudent
+                        ? clickedStudent.inA && clickedStudent.inB
+                          ? 'rgba(0, 230, 118, 0.14)'
+                          : 'rgba(255, 255, 255, 0.06)'
+                        : 'rgba(0, 229, 255, 0.08)',
+                      border: '1px solid rgba(255,255,255,0.14)',
+                      fontSize: '0.88rem',
+                      fontWeight: 700,
+                      color: '#f1f5f9'
+                    }}
+                  >
+                    {clickedStudent
+                      ? clickedStudent.inA && clickedStudent.inB
+                        ? `✓ ${clickedStudent.name} belongs to BOTH Cricket (A) and Football (B) → ${clickedStudent.name} ∈ A ∩ B!`
+                        : `✕ ${clickedStudent.name} is only in ${clickedStudent.inA ? 'Cricket (A)' : 'Football (B)'}, NOT both → ${clickedStudent.name} ∉ A ∩ B.`
+                      : 'Tip: Click "Show Intersection (A ∩ B)" or tap any student on the diagram for instant feedback!'}
+                  </div>
                 </div>
               </div>
-              <FeedbackBanner feedback={laserFeedback} />
             </div>
           )}
 
-          {/* ==================== STATION 1 ACTIVITY 2: DRONE FLIGHT CROSSING ==================== */}
-          {station === 1 && currentActivity.type === 'drone_grid' && (
-            <div className="lab-stage-frame">
-              <div className="lab-hud-bar">
-                <span className={`lab-hud-pill ${completedActs[1][1] ? 'is-complete' : ''}`}>
-                  🛸 Regimes Found: {Object.values(droneRegimes).filter(Boolean).length} / 3
-                </span>
-                <span className="lab-hud-pill">
-                  {droneRes.status === 'parallel'
-                    ? 'Parallel · 0 Intersections'
-                    : droneRes.status === 'coincident'
-                    ? 'Coincident · ∞ Shared Points'
-                    : `Crossing at P(${droneRes.x}, ${droneRes.y})`}
-                </span>
-              </div>
-
-              <div className="lab-controls-strip">
-                <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>Drone B Slope m:</span>
-                {[-2, -1, 0, 1, 2].map(val => (
-                  <button
-                    key={val}
-                    onClick={() => setDroneM(val)}
-                    className={`chip-btn ${droneM === val ? 'active' : ''}`}
-                  >{val}</button>
-                ))}
-                <span style={{ fontWeight: 800, fontSize: '0.88rem', marginLeft: 8 }}>Intercept c:</span>
-                <input
-                  type="range"
-                  min="-3"
-                  max="4"
-                  value={droneC}
-                  onChange={e => setDroneC(Number(e.target.value))}
-                  className="slider-input"
-                  style={{ width: 120 }}
-                />
-                <span style={{ fontWeight: 900, color: '#ffd54f', minWidth: 22 }}>{droneC}</span>
-              </div>
-
-              <div className="lab-two-col">
-                {(() => {
-                  const pA = lineEndpoints(1, 1);
-                  const pB = lineEndpoints(droneM, droneC);
-                  // Animated drone positions from x = -4 to x = 4
-                  const ax = -4 + droneProgress * 8;
-                  const ay = ax + 1;
-                  const bx = -4 + droneProgress * 8;
-                  const by = droneM * bx + droneC;
-                  return (
-                    <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                      <svg width="280" height="210" viewBox="0 0 280 210" style={{ maxWidth: '100%', height: 'auto' }}>
-                        {renderCoordGridLines('cqDroneClip')}
-                        <g clipPath="url(#cqDroneClip)">
-                          <line x1={pA.x1} y1={pA.y1} x2={pA.x2} y2={pA.y2} stroke="#00e5ff" strokeWidth="3.2" />
-                          <line
-                            x1={pB.x1}
-                            y1={pB.y1}
-                            x2={pB.x2}
-                            y2={pB.y2}
-                            stroke="#ffd54f"
-                            strokeWidth="3.2"
-                            strokeDasharray={droneRes.status === 'coincident' ? '7 4' : undefined}
-                          />
-                          {droneRes.status === 'parallel' && [-2, 0, 2].map(px => (
-                            <line
-                              key={px}
-                              x1={mapX(px)}
-                              y1={mapY(px + 1)}
-                              x2={mapX(px)}
-                              y2={mapY(px + droneC)}
-                              stroke="#ff8a65"
-                              strokeWidth="1.5"
-                              strokeDasharray="3 3"
-                            />
-                          ))}
-                          {droneRes.status === 'intersect' && (
-                            <>
-                              <circle cx={mapX(droneRes.x)} cy={mapY(droneRes.y)} r="10" fill="rgba(255,64,129,0.3)" className="lab-pulse-ring" />
-                              <circle cx={mapX(droneRes.x)} cy={mapY(droneRes.y)} r="4.5" fill="#ffffff" stroke="#ff4081" strokeWidth="2.5" />
-                            </>
-                          )}
-                          {/* Flying Drone Markers */}
-                          <circle cx={mapX(ax)} cy={mapY(ay)} r="6" fill="#00e5ff" stroke="#ffffff" strokeWidth="2" />
-                          <circle cx={mapX(bx)} cy={mapY(by)} r="6" fill="#ffd54f" stroke="#0a0a2e" strokeWidth="2" />
-                        </g>
-                      </svg>
-                    </div>
-                  );
-                })()}
-
-                <div className="formula-panel-card">
-                  <div className="lab-milestone-row">
-                    <div className={`lab-milestone-chip ${droneRegimes.intersect ? 'hit' : ''}`}>
-                      {droneRegimes.intersect ? '✓' : '○'} 1 Crossing
-                    </div>
-                    <div className={`lab-milestone-chip ${droneRegimes.parallel ? 'hit' : ''}`}>
-                      {droneRegimes.parallel ? '✓' : '○'} Parallel (m=1)
-                    </div>
-                    <div className={`lab-milestone-chip ${droneRegimes.coincident ? 'hit' : ''}`}>
-                      {droneRegimes.coincident ? '✓' : '○'} Same Line
-                    </div>
-                  </div>
-
-                  <div className="formula-row">
-                    <span className="formula-label" style={{ color: '#00e5ff' }}>Drone A</span>
-                    <span className="formula-value">y = x + 1</span>
-                  </div>
-                  <div className="formula-row">
-                    <span className="formula-label" style={{ color: '#ffd54f' }}>Drone B</span>
-                    <span className="formula-symbolic">{formatLineEq(droneM, droneC)}</span>
-                  </div>
-
-                  {flightLog.length > 0 && (
-                    <div className="lab-log-list">
-                      {flightLog.map(item => (
-                        <div key={item.id} className="lab-log-item">
-                          <span>#{item.id} · {item.eq}</span>
-                          <span style={{ color: item.status === 'parallel' ? '#ff8a65' : item.status === 'coincident' ? '#ffd54f' : '#00e676' }}>
-                            {item.result}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <button className="btn btn-primary" onClick={handleLaunchDrones} disabled={droneAnimating}>
-                    {droneAnimating ? '🛸 Drones Flying...' : '▶ Launch Drones & Log Flight'}
-                  </button>
-                </div>
-              </div>
-              <FeedbackBanner feedback={droneFeedback} />
-            </div>
-          )}
-
-          {/* ==================== STATION 1 ACTIVITY 3: VENN SET LAB ==================== */}
-          {station === 1 && currentActivity.type === 'venn_sets' && (() => {
+          {/* ==================== STATION 1.2: LIVE VENN BUILDER ==================== */}
+          {station === 1 && currentActivity.type === 'venn_builder' && (() => {
             const onlyA = members.filter(m => m.inA && !m.inB).map(m => m.name);
             const both = members.filter(m => m.inA && m.inB).map(m => m.name);
             const onlyB = members.filter(m => !m.inA && m.inB).map(m => m.name);
             const neither = members.filter(m => !m.inA && !m.inB).map(m => m.name);
-            const countA = onlyA.length + both.length;
-            const countB = onlyB.length + both.length;
-            const countUnion = onlyA.length + both.length + onlyB.length;
 
             const regionLabels = {
-              onlyA: { title: "Coding Only (A \\ B)", list: onlyA },
+              onlyA: { title: "Music Only (A \\ B)", list: onlyA },
               both: { title: "Intersection (A ∩ B)", list: both },
-              onlyB: { title: "Robotics Only (B \\ A)", list: onlyB }
+              onlyB: { title: "Dance Only (B \\ A)", list: onlyB }
             };
             const activeRegion = regionLabels[selectedVennRegion];
-            const renderStackedNames = (list, x, color) => {
+
+            const renderStacked = (list, x, color) => {
               if (!list.length) return <text x={x} y={108} fill={color} fontSize="13" fontWeight="900" textAnchor="middle">∅</text>;
               const step = Math.min(16, 72 / list.length);
               const y0 = 104 - ((list.length - 1) * step) / 2;
-              return list.map((nm, idx) => (
-                <text key={nm} x={x} y={y0 + idx * step} fill={color} fontSize="12" fontWeight="900" textAnchor="middle">{nm}</text>
+              return list.map((nm, i) => (
+                <text key={nm} x={x} y={y0 + i * step} fill={color} fontSize="11.5" fontWeight="900" textAnchor="middle">{nm}</text>
               ));
             };
 
             return (
               <div className="lab-stage-frame">
                 <div className="lab-hud-bar">
-                  <span className={`lab-hud-pill ${completedActs[1][2] ? 'is-complete' : ''}`}>
-                    🎯 Active Inspection: {activeRegion.title}
+                  <span className={`lab-hud-pill ${completedActs[1][1] ? 'is-complete' : ''}`}>
+                    🎵 Inspecting: {activeRegion.title}
                   </span>
                   <span className="lab-hud-pill">
-                    n(A) = {countA} · n(B) = {countB} · Neither = {neither.length}
+                    Outside Both: {neither.length ? neither.join(', ') : 'None'}
                   </span>
                 </div>
 
@@ -964,23 +650,20 @@ export function SimulatePhase({
                 <div className="lab-two-col">
                   <div className="interactive-svg-stage" style={{ padding: 10 }}>
                     <svg width="280" height="200" viewBox="0 0 280 200" style={{ maxWidth: '100%', height: 'auto' }}>
-                      <text x="72" y="22" fill="#00e5ff" fontSize="12.5" fontWeight="900" textAnchor="middle">Coding (A)</text>
-                      <text x="208" y="22" fill="#c084fc" fontSize="12.5" fontWeight="900" textAnchor="middle">Robotics (B)</text>
+                      <text x="74" y="22" fill="#38bdf8" fontSize="12.5" fontWeight="900" textAnchor="middle">Music (A)</text>
+                      <text x="206" y="22" fill="#c084fc" fontSize="12.5" fontWeight="900" textAnchor="middle">Dance (B)</text>
                       <g onClick={() => setSelectedVennRegion('onlyA')} style={{ cursor: 'pointer' }}>
-                        <circle cx="102" cy="105" r="64" fill={selectedVennRegion === 'onlyA' ? 'rgba(0,229,255,0.28)' : 'rgba(0,229,255,0.12)'} stroke="#00e5ff" strokeWidth={selectedVennRegion === 'onlyA' ? 3.5 : 2.5} />
-                        {renderStackedNames(onlyA, 66, '#e0f7fa')}
+                        <circle cx="102" cy="105" r="64" fill={selectedVennRegion === 'onlyA' ? 'rgba(56,189,248,0.28)' : 'rgba(56,189,248,0.12)'} stroke="#38bdf8" strokeWidth={selectedVennRegion === 'onlyA' ? 3.5 : 2.4} />
+                        {renderStacked(onlyA, 66, '#e0f7fa')}
                       </g>
                       <g onClick={() => setSelectedVennRegion('onlyB')} style={{ cursor: 'pointer' }}>
-                        <circle cx="178" cy="105" r="64" fill={selectedVennRegion === 'onlyB' ? 'rgba(192,132,252,0.28)' : 'rgba(192,132,252,0.12)'} stroke="#c084fc" strokeWidth={selectedVennRegion === 'onlyB' ? 3.5 : 2.5} />
-                        {renderStackedNames(onlyB, 214, '#f3e8ff')}
+                        <circle cx="178" cy="105" r="64" fill={selectedVennRegion === 'onlyB' ? 'rgba(192,132,252,0.28)' : 'rgba(192,132,252,0.12)'} stroke="#c084fc" strokeWidth={selectedVennRegion === 'onlyB' ? 3.5 : 2.4} />
+                        {renderStacked(onlyB, 214, '#f3e8ff')}
                       </g>
                       <g onClick={() => setSelectedVennRegion('both')} style={{ cursor: 'pointer' }}>
-                        <path d="M 140 53.6 A 64 64 0 0 1 140 156.4 A 64 64 0 0 1 140 53.6 Z" fill={selectedVennRegion === 'both' ? 'rgba(255,213,79,0.44)' : 'rgba(255,213,79,0.2)'} stroke="#ffd54f" strokeWidth="3" />
-                        {renderStackedNames(both, 140, '#fff9c4')}
+                        <path d="M 140 53.6 A 64 64 0 0 1 140 156.4 A 64 64 0 0 1 140 53.6 Z" fill={selectedVennRegion === 'both' ? 'rgba(250,204,21,0.44)' : 'rgba(250,204,21,0.2)'} stroke="#facc15" strokeWidth="3" />
+                        {renderStacked(both, 140, '#fef08a')}
                       </g>
-                      <text x="140" y="188" fill="rgba(255,255,255,0.55)" fontSize="10.5" fontWeight="700" textAnchor="middle">
-                        Outside Both: {neither.length ? neither.join(', ') : 'None'}
-                      </text>
                     </svg>
                   </div>
 
@@ -990,7 +673,7 @@ export function SimulatePhase({
                       <span className="formula-symbolic">{activeRegion.list.length ? activeRegion.list.join(', ') : '∅'}</span>
                     </div>
                     <div className="formula-row">
-                      <span className="formula-label">Enter n(A ∩ B)</span>
+                      <span className="formula-label">Count n(A ∩ B)</span>
                       <input
                         type="number"
                         className="interactive-text-input"
@@ -1001,498 +684,442 @@ export function SimulatePhase({
                       />
                     </div>
                     <div className="formula-row">
-                      <span className="formula-label">Enter Union n(A ∪ B)</span>
+                      <span className="formula-label">Total Union n(A ∪ B)</span>
                       <input
                         type="number"
                         className="interactive-text-input"
-                        placeholder="A + B - both"
+                        placeholder="in A or B"
                         value={vennUnionInput}
                         onChange={e => setVennUnionInput(e.target.value)}
-                        style={{ width: 96, textAlign: 'center' }}
+                        style={{ width: 84, textAlign: 'center' }}
                       />
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                      Formula: n(A ∪ B) = n(A) + n(B) − n(A ∩ B) ({countA} + {countB} − ?)
-                    </p>
-                    <button className="btn btn-primary" onClick={handleVerifyVenn}>
-                      🔍 Verify Set Overlap
+                    <button className="btn btn-primary" onClick={handleVerifyBuilder}>
+                      🔍 Verify Venn Counts
                     </button>
                   </div>
                 </div>
-                <FeedbackBanner feedback={vennFeedback} />
+                <FeedbackBanner feedback={builderFeedback} />
               </div>
             );
           })()}
 
-          {/* ==================== STATION 2 ACTIVITY 1: TARGET BEACON LOCK ==================== */}
-          {station === 2 && currentActivity.type === 'build_crossing' && (
+          {/* ==================== STATION 1.3: DISJOINT & SUBSET CASES ==================== */}
+          {station === 1 && currentActivity.type === 'venn_cases' && (
             <div className="lab-stage-frame">
-              <div className="lab-hud-bar">
-                <span className={`lab-hud-pill ${completedActs[2][0] ? 'is-complete' : ''}`}>
-                  🎯 Beacons Locked: {lockedBeacons.filter(Boolean).length} / 3
-                </span>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  {TARGET_BEACONS.map((b, i) => (
-                    <button
-                      key={b.id}
-                      onClick={() => { setBeaconIdx(i); setBuildFeedback(null); setBeamPulse(false); }}
-                      className={`chip-btn ${beaconIdx === i ? 'active' : ''}`}
-                      style={{ padding: '4px 10px', fontSize: '0.78rem' }}
-                    >
-                      {lockedBeacons[i] ? '✓ ' : ''}{`P(${b.x},${b.y})`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               <div className="lab-controls-strip">
-                <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>Your Slope m:</span>
-                {[-2, -1, 0, 1, 2].map(val => (
-                  <button
-                    key={val}
-                    onClick={() => { setBuildM(val); setBuildFeedback(null); setBeamPulse(false); }}
-                    className={`chip-btn ${buildM === val ? 'active' : ''}`}
-                  >{val}</button>
-                ))}
-                <span style={{ fontWeight: 800, fontSize: '0.88rem', marginLeft: 8 }}>Intercept c:</span>
-                <button className="chip-btn" onClick={() => { setBuildC(c => Math.max(-8, c - 1)); setBuildFeedback(null); }}>-</button>
-                <span style={{ fontWeight: 900, color: '#ffd54f', minWidth: 24, textAlign: 'center' }}>{buildC}</span>
-                <button className="chip-btn" onClick={() => { setBuildC(c => Math.min(8, c + 1)); setBuildFeedback(null); }}>+</button>
+                <button className={`chip-btn ${specialCase === 'overlap' ? 'active' : ''}`} onClick={() => setSpecialCase('overlap')}>
+                  1. Standard Overlap
+                </button>
+                <button className={`chip-btn ${specialCase === 'disjoint' ? 'active' : ''}`} onClick={() => setSpecialCase('disjoint')}>
+                  2. Disjoint Sets (∅)
+                </button>
+                <button className={`chip-btn ${specialCase === 'subset' ? 'active' : ''}`} onClick={() => setSpecialCase('subset')}>
+                  3. Subset (A ⊂ B)
+                </button>
               </div>
 
               <div className="lab-two-col">
-                {(() => {
-                  const pA = lineEndpoints(1, 1);
-                  const pB = lineEndpoints(buildM, buildC);
-                  return (
-                    <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                      <svg width="280" height="210" viewBox="0 0 280 210" style={{ maxWidth: '100%', height: 'auto' }}>
-                        {renderCoordGridLines('cqBuildClip')}
-                        <g clipPath="url(#cqBuildClip)">
-                          <line x1={pA.x1} y1={pA.y1} x2={pA.x2} y2={pA.y2} stroke="#00e5ff" strokeWidth="3.2" />
-                          <line x1={pB.x1} y1={pB.y1} x2={pB.x2} y2={pB.y2} stroke="#ffd54f" strokeWidth="3.2" />
-                          {buildRes.status === 'intersect' && (
-                            <circle cx={mapX(buildRes.x)} cy={mapY(buildRes.y)} r="5" fill="#ffd54f" stroke="#ffffff" strokeWidth="1.5" />
-                          )}
-                        </g>
-                        {/* Clickable lattice grid */}
-                        {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(gxVal =>
-                          [-4, -2, 0, 1, 2, 3, 4].map(gyVal => (
-                            <circle
-                              key={`${gxVal}_${gyVal}`}
-                              cx={mapX(gxVal)}
-                              cy={mapY(gyVal)}
-                              r="6"
-                              fill="transparent"
-                              style={{ cursor: 'pointer' }}
-                              onClick={() => handleBuildGridClick(gxVal, gyVal)}
-                            >
-                              <title>({gxVal}, {gyVal})</title>
-                            </circle>
-                          ))
-                        )}
-                        <g onClick={() => handleBuildGridClick(activeBeacon.x, activeBeacon.y)} style={{ cursor: 'pointer' }}>
-                          <circle cx={mapX(activeBeacon.x)} cy={mapY(activeBeacon.y)} r={beamPulse ? 16 : 11} fill="rgba(0,230,118,0.28)" stroke="#00e676" strokeWidth="2.2" className="lab-pulse-ring" />
-                          <circle cx={mapX(activeBeacon.x)} cy={mapY(activeBeacon.y)} r="4.5" fill="#00e676" />
-                          <text x={mapX(activeBeacon.x) + 12} y={mapY(activeBeacon.y) - 8} fill="#00e676" fontSize="11" fontWeight="900">
-                            {`(${activeBeacon.x}, ${activeBeacon.y})`}
-                          </text>
-                        </g>
-                      </svg>
-                    </div>
-                  );
-                })()}
+                <div className="interactive-svg-stage" style={{ padding: 12 }}>
+                  {specialCase === 'overlap' && (
+                    <IntersectionDiagram
+                      diagramData={{
+                        mode: 'venn',
+                        labelA: 'Set A',
+                        labelB: 'Set B',
+                        onlyA: '1, 2',
+                        both: '3, 4',
+                        onlyB: '5, 6',
+                        highlight: 'both',
+                        caption: 'A ∩ B = {3, 4}'
+                      }}
+                      size={215}
+                    />
+                  )}
+                  {specialCase === 'disjoint' && (
+                    <IntersectionDiagram
+                      diagramData={{
+                        mode: 'venn_disjoint',
+                        labelA: 'Odd {1, 3, 5}',
+                        labelB: 'Even {2, 4, 6}',
+                        itemsA: '1, 3, 5',
+                        itemsB: '2, 4, 6'
+                      }}
+                      size={215}
+                    />
+                  )}
+                  {specialCase === 'subset' && (
+                    <IntersectionDiagram
+                      diagramData={{
+                        mode: 'venn_subset',
+                        labelA: 'Set A {2, 4}',
+                        labelB: 'Set B {2, 4, 6, 8}',
+                        innerItems: '2, 4',
+                        outerItems: '6, 8'
+                      }}
+                      size={215}
+                    />
+                  )}
+                </div>
 
                 <div className="formula-panel-card">
-                  <div className="formula-row">
-                    <span className="formula-label" style={{ color: '#00e5ff' }}>Path A</span>
-                    <span className="formula-value">y = x + 1</span>
-                  </div>
-                  <div className="formula-row">
-                    <span className="formula-label" style={{ color: '#ffd54f' }}>Your Path B</span>
-                    <span className="formula-symbolic">{formatLineEq(buildM, buildC)}</span>
-                  </div>
                   <div className="formula-row highlight-row">
-                    <span className="formula-label">At x = {activeBeacon.x}</span>
-                    <span className="formula-value">
-                      y = {buildM * activeBeacon.x + buildC} (Goal: {activeBeacon.y})
+                    <span className="formula-label">Rule</span>
+                    <span className="formula-symbolic">
+                      {specialCase === 'overlap'
+                        ? 'Common items only → {3, 4}'
+                        : specialCase === 'disjoint'
+                        ? 'No shared items → A ∩ B = ∅'
+                        : 'All of A is in B → A ∩ B = A'}
                     </span>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    Tip: Click directly on the glowing beacon on the grid or tune m and c!
+                  <p style={{ margin: 0, fontWeight: 800, fontSize: '0.9rem', color: '#e2e8f0' }}>
+                    Quick Check: If X = &#123;1, 3, 5&#125; and Y = &#123;2, 4, 6&#125;, what is X ∩ Y?
                   </p>
-                  <button className="btn btn-primary" onClick={handleTestTargetLine}>
-                    🎯 Fire Lock Beam!
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {['∅ (Empty set)', '{1, 2, 3, 4, 5, 6}', '{0}'].map((opt, idx) => (
+                      <button
+                        key={opt}
+                        className={`chip-btn ${caseAnswer === idx ? 'active' : ''}`}
+                        onClick={() => handleCheckCase(idx)}
+                      >{opt}</button>
+                    ))}
+                  </div>
                 </div>
               </div>
-              <FeedbackBanner feedback={buildFeedback} />
+              <FeedbackBanner feedback={caseFeedback} />
             </div>
           )}
 
-          {/* ==================== STATION 2 ACTIVITY 2: PERPENDICULAR BRIDGE ==================== */}
-          {station === 2 && currentActivity.type === 'build_perp' && (() => {
-            const pA = lineEndpoints(2, 0);
-            const pB = lineEndpoints(bridgeM, 0);
-            const deg = angleBetween(2, bridgeM);
-            const prod = Number((2 * bridgeM).toFixed(2));
-            const gaugePct = Math.max(4, Math.min(96, ((prod + 4) / 8) * 100));
-            const targetPct = ((-1 + 4) / 8) * 100;
+          {/* ==================== STATION 2.1: DRAG & DROP VENN SORTER ==================== */}
+          {station === 2 && currentActivity.type === 'drag_sort' && (() => {
+            const unplaced = FOOD_STUDENTS.filter(s => !placements[s.name]);
+            const inOnlyA = FOOD_STUDENTS.filter(s => placements[s.name] === 'onlyA');
+            const inBoth = FOOD_STUDENTS.filter(s => placements[s.name] === 'both');
+            const inOnlyB = FOOD_STUDENTS.filter(s => placements[s.name] === 'onlyB');
+
+            const dropZoneProps = (zone) => ({
+              onDragOver: (e) => e.preventDefault(),
+              onDrop: (e) => {
+                e.preventDefault();
+                const draggedName = e.dataTransfer.getData('text/plain') || activeCard;
+                placeStudent(draggedName, zone);
+              },
+              onClick: () => activeCard && placeStudent(activeCard, zone)
+            });
+
+            return (
+              <div className="lab-stage-frame">
+                <div className="lab-hud-bar">
+                  <span className={`lab-hud-pill ${completedActs[2][0] ? 'is-complete' : ''}`}>
+                    🍕 Placed: {Object.keys(placements).length} / 6 Students
+                  </span>
+                  <span className="lab-hud-pill">
+                    Pizza (A): Aarav, Kabir, Meera, Tanya · Burgers (B): Kabir, Tanya, Dev, Nisha
+                  </span>
+                </div>
+
+                {/* Unplaced Student Cards (Draggable + Clickable) */}
+                <div className="lab-controls-strip">
+                  <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#cbd5e1' }}>
+                    {unplaced.length ? 'Drag or tap a student, then drop/tap a region:' : 'All students placed! Click Check Placement:'}
+                  </span>
+                  {unplaced.map(stu => (
+                    <button
+                      key={stu.name}
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData('text/plain', stu.name);
+                        setActiveCard(stu.name);
+                      }}
+                      onClick={() => setActiveCard(prev => (prev === stu.name ? null : stu.name))}
+                      className={`chip-btn ${activeCard === stu.name ? 'active' : ''}`}
+                      style={{ cursor: 'grab' }}
+                    >
+                      🧑 {stu.name}
+                    </button>
+                  ))}
+                </div>
+
+                {/* 3 Venn Drop Regions */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+                  {[
+                    { key: 'onlyA', title: '🍕 Pizza Only (A \\ B)', color: '#38bdf8', bg: 'rgba(56,189,248,0.12)', items: inOnlyA },
+                    { key: 'both', title: '✨ Both (A ∩ B)', color: '#facc15', bg: 'rgba(250,204,21,0.16)', items: inBoth },
+                    { key: 'onlyB', title: '🍔 Burgers Only (B \\ A)', color: '#c084fc', bg: 'rgba(192,132,252,0.12)', items: inOnlyB }
+                  ].map(zone => (
+                    <div
+                      key={zone.key}
+                      {...dropZoneProps(zone.key)}
+                      style={{
+                        minHeight: 118,
+                        padding: 12,
+                        borderRadius: 16,
+                        background: zone.bg,
+                        border: `2px dashed ${activeCard ? zone.color : 'rgba(255,255,255,0.28)'}`,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 8,
+                        cursor: activeCard ? 'pointer' : 'default',
+                        transition: 'var(--transition)'
+                      }}
+                    >
+                      <span style={{ fontWeight: 900, fontSize: '0.88rem', color: zone.color }}>{zone.title}</span>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+                        {zone.items.map(s => (
+                          <button
+                            key={s.name}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPlacements(prev => {
+                                const copy = { ...prev };
+                                delete copy[s.name];
+                                return copy;
+                              });
+                            }}
+                            className="chip-btn"
+                            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
+                            title="Click to return student"
+                          >
+                            {s.name} ✕
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <button className="btn btn-primary" onClick={handleCheckSort}>
+                    ✓ Check Placement
+                  </button>
+                  <button className="btn btn-secondary" onClick={handleResetSort}>
+                    ↻ Try Again
+                  </button>
+                </div>
+                <FeedbackBanner feedback={dragFeedback} />
+              </div>
+            );
+          })()}
+
+          {/* ==================== STATION 2.2: COMPLETE MISSING SET B ==================== */}
+          {station === 2 && currentActivity.type === 'complete_set' && (() => {
+            const setA = [2, 4, 6, 8];
+            const onlyA = setA.filter(n => !pickedB.includes(n));
+            const both = setA.filter(n => pickedB.includes(n));
+            const onlyB = pickedB.filter(n => !setA.includes(n));
 
             return (
               <div className="lab-stage-frame">
                 <div className="lab-hud-bar">
                   <span className={`lab-hud-pill ${completedActs[2][1] ? 'is-complete' : ''}`}>
-                    📐 Crossing Angle: {deg}° {deg === 90 ? '(Perpendicular ⊥!)' : '(Needs 90°)'}
+                    🎯 Target: A ∩ B = &#123;4, 8&#125;
                   </span>
                   <span className="lab-hud-pill">
-                    m₁ × m₂ = {prod}
+                    Your Set B = &#123;{pickedB.length ? [...pickedB].sort((a, b) => a - b).join(', ') : '∅'}&#125;
                   </span>
                 </div>
 
                 <div className="lab-controls-strip">
-                  <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>Pick Bridge Slope m₂:</span>
-                  {PERP_CHOICES.map(ch => (
+                  <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>Pick elements for Set B:</span>
+                  {[1, 2, 4, 5, 6, 8, 9].map(num => (
                     <button
-                      key={ch.label}
-                      onClick={() => { setBridgeM(ch.val); setBridgeFeedback(null); }}
-                      className={`chip-btn ${bridgeM === ch.val ? 'active' : ''}`}
-                    >{ch.label}</button>
+                      key={num}
+                      className={`chip-btn ${pickedB.includes(num) ? 'active' : ''}`}
+                      onClick={() => toggleBNum(num)}
+                    >{num}</button>
                   ))}
                 </div>
 
                 <div className="lab-two-col">
                   <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                    <svg width="280" height="210" viewBox="0 0 280 210" style={{ maxWidth: '100%', height: 'auto' }}>
-                      {renderCoordGridLines('cqPerpClip')}
-                      <g clipPath="url(#cqPerpClip)">
-                        <line x1={pA.x1} y1={pA.y1} x2={pA.x2} y2={pA.y2} stroke="rgba(0,229,255,0.28)" strokeWidth="14" />
-                        <line x1={pA.x1} y1={pA.y1} x2={pA.x2} y2={pA.y2} stroke="#00e5ff" strokeWidth="3.5" />
-                        <line
-                          x1={pB.x1}
-                          y1={pB.y1}
-                          x2={pB.x2}
-                          y2={pB.y2}
-                          stroke={deg === 90 ? '#00e676' : '#ffd54f'}
-                          strokeWidth={bridgeTesting ? '6' : '4'}
-                        />
-                        {deg === 90 && (
-                          <g transform="translate(140, 105) rotate(-63.43)">
-                            <rect x="0" y="-15" width="15" height="15" fill="rgba(0,230,118,0.35)" stroke="#00e676" strokeWidth="2.2" />
-                          </g>
-                        )}
-                      </g>
-                      <circle cx="140" cy="105" r="5" fill="#ffffff" />
-                      <text x="258" y="28" fill={deg === 90 ? '#00e676' : '#ff8a65'} fontSize="15" fontWeight="900" textAnchor="end">{deg}°</text>
-                    </svg>
+                    <IntersectionDiagram
+                      diagramData={{
+                        mode: 'venn',
+                        labelA: 'Set A {2,4,6,8}',
+                        labelB: 'Your Set B',
+                        onlyA: onlyA.join(', '),
+                        both: both.join(', '),
+                        onlyB: onlyB.join(', '),
+                        highlight: 'both',
+                        caption: `CURRENT A ∩ B = {${both.length ? both.join(', ') : '∅'}}`
+                      }}
+                      size={215}
+                    />
                   </div>
 
                   <div className="formula-panel-card">
                     <div className="formula-row">
-                      <span className="formula-label" style={{ color: '#00e5ff' }}>Canal Slope m₁</span>
-                      <span className="formula-value">2</span>
-                    </div>
-                    <div className="formula-row">
-                      <span className="formula-label" style={{ color: '#ffd54f' }}>Bridge Slope m₂</span>
-                      <span className="formula-symbolic">{bridgeM}</span>
+                      <span className="formula-label" style={{ color: '#38bdf8' }}>Given Set A</span>
+                      <span className="formula-value">&#123;2, 4, 6, 8&#125;</span>
                     </div>
                     <div className="formula-row highlight-row">
-                      <span className="formula-label">Product m₁ × m₂</span>
-                      <span className="formula-value" style={{ color: prod === -1 ? '#00e676' : '#ff8a65' }}>
-                        {prod} (Goal: -1)
-                      </span>
+                      <span className="formula-label" style={{ color: '#facc15' }}>Target Intersection</span>
+                      <span className="formula-symbolic">A ∩ B = &#123;4, 8&#125;</span>
                     </div>
-
-                    {/* Visual Slope-Product Gauge */}
-                    <div style={{ padding: '6px 2px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 4 }}>
-                        <span>-4</span>
-                        <span style={{ color: '#00e676', fontWeight: 900 }}>Goal: -1</span>
-                        <span>+4</span>
-                      </div>
-                      <div style={{ position: 'relative', height: 10, borderRadius: 99, background: 'rgba(255,255,255,0.1)' }}>
-                        <div style={{ position: 'absolute', left: `${targetPct - 3}%`, width: '6%', height: '100%', background: 'rgba(0,230,118,0.55)', borderRadius: 99 }} />
-                        <div style={{ position: 'absolute', left: `calc(${gaugePct}% - 7px)`, top: -3, width: 16, height: 16, borderRadius: '50%', background: prod === -1 ? '#00e676' : '#ffd54f', border: '2px solid #fff', transition: 'left 0.25s ease' }} />
-                      </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleCheckSetB}>
+                        ✓ Check Set B
+                      </button>
+                      <button className="btn btn-secondary" onClick={() => { setPickedB([]); setCompleteFeedback(null); }}>
+                        Try Again
+                      </button>
                     </div>
-
-                    <button className="btn btn-primary" onClick={handleTestBridge}>
-                      📐 Run Bridge Stress Test!
-                    </button>
                   </div>
                 </div>
-                <FeedbackBanner feedback={bridgeFeedback} />
+                <FeedbackBanner feedback={completeFeedback} />
               </div>
             );
           })()}
 
-          {/* ==================== STATION 2 ACTIVITY 3: BREAK-EVEN SIMULATOR ==================== */}
-          {station === 2 && currentActivity.type === 'build_breakeven' && (() => {
-            const cost = 2 * fairX + 12;
-            const rev = 5 * fairX;
-            const profit = rev - cost;
-            // Quadrant mapping: x in [0..8], $ in [0..40]
-            const sx = (x) => 36 + x * 27;
-            const sy = (dollars) => 176 - dollars * 3.8;
-
-            return (
-              <div className="lab-stage-frame">
-                <div className="lab-hud-bar">
-                  <span className={`lab-hud-pill ${completedActs[2][2] ? 'is-complete' : ''}`}>
-                    ⚖️ Items Sold: x = {fairX} · {profit === 0 ? 'BREAK-EVEN!' : profit > 0 ? `+$${profit} Profit` : `-$${Math.abs(profit)} Loss`}
-                  </span>
-                  <button
-                    onClick={() => {
-                      if (!sweepingSales) setFairX(0);
-                      setSweepingSales(s => !s);
+          {/* ==================== STATION 2.3: FIND A ∩ B (LIBRARY) ==================== */}
+          {station === 2 && currentActivity.type === 'find_common' && (
+            <div className="lab-stage-frame">
+              <div className="lab-two-col">
+                <div className="interactive-svg-stage" style={{ padding: 10 }}>
+                  <IntersectionDiagram
+                    diagramData={{
+                      mode: 'venn',
+                      labelA: 'Storybooks (A)',
+                      labelB: 'Comics (B)',
+                      onlyA: 'Sana, Rohan',
+                      both: pickedLib.length ? pickedLib.join(', ') : '?',
+                      onlyB: 'Arjun, Ira',
+                      highlight: 'both',
+                      caption: 'SELECTED COMMON MEMBERS'
                     }}
-                    className={`chip-btn ${sweepingSales ? 'active' : ''}`}
-                  >
-                    {sweepingSales ? '⏸ Pause Sales' : '▶ Auto-Simulate Sales (0→8)'}
-                  </button>
+                    size={215}
+                  />
                 </div>
 
-                <div className="lab-controls-strip">
-                  <span style={{ fontWeight: 800, fontSize: '0.88rem' }}>Items Sold (x):</span>
-                  {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(val => (
-                    <button
-                      key={val}
-                      onClick={() => { setSweepingSales(false); setFairX(val); setFairFeedback(null); }}
-                      className={`chip-btn ${fairX === val ? 'active' : ''}`}
-                      style={{ padding: '5px 11px' }}
-                    >{val}</button>
-                  ))}
-                </div>
-
-                <div className="lab-two-col">
-                  <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                    <svg width="280" height="200" viewBox="0 0 280 200" style={{ maxWidth: '100%', height: 'auto' }}>
-                      {/* Loss Zone & Profit Zone polygons */}
-                      <polygon
-                        points={`${sx(0)},${sy(12)} ${sx(4)},${sy(20)} ${sx(0)},${sy(0)}`}
-                        fill="rgba(255, 138, 101, 0.16)"
-                      />
-                      <polygon
-                        points={`${sx(4)},${sy(20)} ${sx(8)},${sy(40)} ${sx(8)},${sy(28)}`}
-                        fill="rgba(0, 230, 118, 0.16)"
-                      />
-                      <line x1="36" y1="176" x2="260" y2="176" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
-                      <line x1="36" y1="16" x2="36" y2="176" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
-                      {[2, 4, 6, 8].map(tx => (
-                        <text key={tx} x={sx(tx)} y="191" fill="rgba(255,255,255,0.6)" fontSize="9.5" textAnchor="middle">{tx}</text>
-                      ))}
-                      {[10, 20, 30, 40].map(ty => (
-                        <text key={ty} x="30" y={sy(ty) + 3} fill="rgba(255,255,255,0.55)" fontSize="8.5" textAnchor="end">${ty}</text>
-                      ))}
-                      <text x="44" y="28" fill="#00e676" fontSize="11" fontWeight="900">Revenue: R = 5x</text>
-                      <text x="44" y="42" fill="#ff8a65" fontSize="11" fontWeight="900">Cost: C = 2x + 12</text>
-
-                      <line x1={sx(0)} y1={sy(12)} x2={sx(8)} y2={sy(28)} stroke="#ff8a65" strokeWidth="3.5" />
-                      <line x1={sx(0)} y1={sy(0)} x2={sx(8)} y2={sy(40)} stroke="#00e676" strokeWidth="3.5" />
-                      <line x1={sx(fairX)} y1="18" x2={sx(fairX)} y2="176" stroke="#ffd54f" strokeWidth="2" strokeDasharray="4 3" />
-                      <circle cx={sx(fairX)} cy={sy(cost)} r="5" fill="#ff8a65" stroke="#ffffff" strokeWidth="1.5" />
-                      <circle cx={sx(fairX)} cy={sy(rev)} r="5" fill="#00e676" stroke="#ffffff" strokeWidth="1.5" />
-                      {fairX === 4 && (
-                        <circle cx={sx(4)} cy={sy(20)} r="11" fill="rgba(255,213,79,0.28)" stroke="#ffd54f" strokeWidth="2.5" className="lab-pulse-ring" />
-                      )}
-                    </svg>
+                <div className="formula-panel-card">
+                  <div className="formula-row">
+                    <span className="formula-label" style={{ color: '#38bdf8' }}>Storybooks (A)</span>
+                    <span className="formula-value">&#123;Sana, Rohan, Vivaan, Diya&#125;</span>
                   </div>
-
-                  <div className="formula-panel-card">
-                    <div className="formula-row">
-                      <span className="formula-label" style={{ color: '#ff8a65' }}>Cost (2x + 12)</span>
-                      <span className="formula-value">${cost}</span>
-                    </div>
-                    <div className="formula-row">
-                      <span className="formula-label" style={{ color: '#00e676' }}>Revenue (5x)</span>
-                      <span className="formula-value">${rev}</span>
-                    </div>
-                    <div className="formula-row highlight-row">
-                      <span className="formula-label">Enter Break-Even (x, $)</span>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <input
-                          type="number"
-                          className="interactive-text-input"
-                          placeholder="x"
-                          value={beXInput}
-                          onChange={e => setBeXInput(e.target.value)}
-                          style={{ width: 56, textAlign: 'center' }}
-                        />
-                        <input
-                          type="number"
-                          className="interactive-text-input"
-                          placeholder="$"
-                          value={beDollarInput}
-                          onChange={e => setBeDollarInput(e.target.value)}
-                          style={{ width: 66, textAlign: 'center' }}
-                        />
-                      </div>
-                    </div>
-                    <button className="btn btn-primary" onClick={handleTestBreakEven}>
-                      ⚖️ Lock Break-Even Point!
+                  <div className="formula-row">
+                    <span className="formula-label" style={{ color: '#c084fc' }}>Comics (B)</span>
+                    <span className="formula-value">&#123;Vivaan, Diya, Arjun, Ira&#125;</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', padding: '6px 0' }}>
+                    {LIBRARY_CANDIDATES.map(name => (
+                      <button
+                        key={name}
+                        className={`chip-btn ${pickedLib.includes(name) ? 'active' : ''}`}
+                        onClick={() => toggleLib(name)}
+                      >{name}</button>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleCheckLib}>
+                      ✓ Check A ∩ B
+                    </button>
+                    <button className="btn btn-secondary" onClick={() => { setPickedLib([]); setLibFeedback(null); }}>
+                      Try Again
                     </button>
                   </div>
                 </div>
-                <FeedbackBanner feedback={fairFeedback} />
               </div>
-            );
-          })()}
+              <FeedbackBanner feedback={libFeedback} />
+            </div>
+          )}
 
-          {/* ==================== STATION 3: LIVE-REACTIVE INVERSE SOLVER ==================== */}
-          {station === 3 && (() => {
-            const parsedGuess = parseNumOrFraction(reverseAnswer);
-            const hasGuess = Number.isFinite(parsedGuess);
+          {/* ==================== STATION 3: CHALLENGE ZONE (EASY / MEDIUM / HARD) ==================== */}
+          {station === 3 && (
+            <div className="lab-stage-frame">
+              <div className="lab-hud-bar">
+                <span className={`lab-hud-pill ${completedActs[3][actIdx] ? 'is-complete' : ''}`}>
+                  🏆 Difficulty: {actIdx === 0 ? 'Easy' : actIdx === 1 ? 'Medium' : 'Hard'}
+                </span>
+                <span className="lab-hud-pill">
+                  {completedActs[3][actIdx] ? 'Challenge Cleared ✓' : 'Select Answer & Submit'}
+                </span>
+              </div>
 
-            return (
-              <div className="lab-stage-frame">
-                <div className="lab-hud-bar">
-                  <span className={`lab-hud-pill ${completedActs[3][actIdx] ? 'is-complete' : ''}`}>
-                    🧩 Challenge {actIdx + 1} of 3 · {completedActs[3][actIdx] ? 'Solved ✓' : 'Live Algebra Preview'}
-                  </span>
-                  <span className="lab-hud-pill">
-                    Solve for {currentActivity.ask}
-                  </span>
+              <div className="lab-two-col">
+                <div className="interactive-svg-stage" style={{ padding: 12 }}>
+                  {currentActivity.type === 'chal_easy' && (
+                    <IntersectionDiagram
+                      diagramData={{
+                        mode: 'set_lists',
+                        labelA: 'Set A',
+                        setA: '{ 1, 3, 5, 7 }',
+                        labelB: 'Set B',
+                        setB: '{ 2, 3, 5, 8 }'
+                      }}
+                      size={215}
+                    />
+                  )}
+                  {currentActivity.type === 'chal_medium' && (
+                    <IntersectionDiagram
+                      diagramData={{
+                        mode: 'venn',
+                        labelA: 'Set P',
+                        labelB: 'Set Q',
+                        onlyA: '4, 8, 12',
+                        both: '10, 20',
+                        onlyB: '5, 15, 25',
+                        highlight: 'both',
+                        caption: 'MULTI-ELEMENT VENN DIAGRAM'
+                      }}
+                      size={215}
+                    />
+                  )}
+                  {currentActivity.type === 'chal_hard' && (
+                    <IntersectionDiagram
+                      diagramData={{
+                        mode: 'word_card',
+                        total: 30,
+                        countA: 18,
+                        labelA: 'Cricket',
+                        countB: 15,
+                        labelB: 'Football',
+                        neither: 3
+                      }}
+                      size={215}
+                    />
+                  )}
                 </div>
 
-                <div className="lab-two-col">
-                  <div className="interactive-svg-stage" style={{ padding: 10 }}>
-                    {currentActivity.type === 'inv_intercept' && (() => {
-                      const gx = (x) => 92 + x * 14;
-                      const gy = (y) => 172 - y * 14;
-                      const cVal = hasGuess ? Math.max(-5, Math.min(14, parsedGuess)) : 6;
-                      return (
-                        <svg width="280" height="210" viewBox="0 0 280 210" style={{ maxWidth: '100%', height: 'auto' }}>
-                          <defs><clipPath id="cqInv1Clip"><rect x="12" y="10" width="256" height="190" rx="8" /></clipPath></defs>
-                          <line x1="12" y1={gy(0)} x2="268" y2={gy(0)} stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
-                          <line x1={gx(0)} y1="10" x2={gx(0)} y2="200" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
-                          <g clipPath="url(#cqInv1Clip)">
-                            {/* Path A: y = 2x + 1 */}
-                            <line x1={gx(-2)} y1={gy(-3)} x2={gx(6)} y2={gy(13)} stroke="#00e5ff" strokeWidth="3.5" />
-                            {/* Reactive Path B: y = -x + c */}
-                            <line x1={gx(-4)} y1={gy(4 + cVal)} x2={gx(10)} y2={gy(-10 + cVal)} stroke="#ffd54f" strokeWidth="3.5" />
-                            <circle cx={gx(0)} cy={gy(cVal)} r="4.5" fill="#ffd54f" stroke="#0a0a2e" strokeWidth="1.5" />
-                          </g>
-                          <circle cx={gx(3)} cy={gy(7)} r="10" fill="rgba(255,64,129,0.28)" className="lab-pulse-ring" />
-                          <circle cx={gx(3)} cy={gy(7)} r="5" fill="#ffffff" stroke="#ff4081" strokeWidth="2.5" />
-                          <text x={gx(3) + 12} y={gy(7) - 5} fill="#ff4081" fontSize="11.5" fontWeight="900">Target P(3, 7)</text>
-                          <text x="18" y="26" fill="#00e5ff" fontSize="10.5" fontWeight="900">Path A: y = 2x + 1</text>
-                          <text x="18" y="42" fill="#ffd54f" fontSize="10.5" fontWeight="900">
-                            Path B: y = -x + {hasGuess ? parsedGuess : '?'}
-                          </text>
-                        </svg>
-                      );
-                    })()}
-
-                    {currentActivity.type === 'inv_angle' && (() => {
-                      const liveDeg = hasGuess ? Number((3 * parsedGuess + 15).toFixed(1)) : '?';
-                      const matched = hasGuess && Math.abs(3 * parsedGuess + 15 - 105) < 0.05;
-                      return (
-                        <svg width="280" height="210" viewBox="0 0 280 210" style={{ maxWidth: '100%', height: 'auto' }}>
-                          <line x1="24" y1="105" x2="256" y2="105" stroke="rgba(0,229,255,0.28)" strokeWidth="22" />
-                          <line x1="24" y1="105" x2="256" y2="105" stroke="#00e5ff" strokeWidth="3.5" />
-                          <line x1="76" y1="20" x2="204" y2="190" stroke="rgba(255,213,79,0.24)" strokeWidth="22" />
-                          <line x1="76" y1="20" x2="204" y2="190" stroke="#ffd54f" strokeWidth="3.5" />
-                          <circle cx="140" cy="105" r="5.5" fill="#ffffff" />
-                          <text x="176" y="84" fill="#00e5ff" fontSize="14" fontWeight="900">105°</text>
-                          <text x="108" y="138" fill={matched ? '#00e676' : '#ff4081'} fontSize="13.5" fontWeight="900" textAnchor="end">
-                            (3x+15)° = {liveDeg}°
-                          </text>
-                        </svg>
-                      );
-                    })()}
-
-                    {currentActivity.type === 'inv_parallel' && (() => {
-                      const gx = (x) => 140 + x * 14;
-                      const gy = (y) => 122 - y * 11;
-                      const mVal = hasGuess ? parsedGuess : -0.5;
-                      const isSafe = Math.abs(mVal - 1.5) < 0.01;
-                      const crossX = !isSafe ? 9 / (1.5 - mVal) : null;
-                      const crossY = crossX !== null ? 1.5 * crossX - 4 : null;
-
-                      return (
-                        <svg width="280" height="210" viewBox="0 0 280 210" style={{ maxWidth: '100%', height: 'auto' }}>
-                          <defs><clipPath id="cqInv3Clip"><rect x="12" y="10" width="256" height="190" rx="8" /></clipPath></defs>
-                          <line x1="12" y1={gy(0)} x2="268" y2={gy(0)} stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-                          <line x1={gx(0)} y1="10" x2={gx(0)} y2="200" stroke="rgba(255,255,255,0.25)" strokeWidth="1" />
-                          <g clipPath="url(#cqInv3Clip)">
-                            <line x1={gx(-7)} y1={gy(1.5 * -7 - 4)} x2={gx(8)} y2={gy(1.5 * 8 - 4)} stroke="#00e5ff" strokeWidth="4" />
-                            <line
-                              x1={gx(-7)}
-                              y1={gy(mVal * -7 + 5)}
-                              x2={gx(8)}
-                              y2={gy(mVal * 8 + 5)}
-                              stroke={isSafe ? '#00e676' : '#ffd54f'}
-                              strokeWidth="4"
-                              strokeDasharray={isSafe ? undefined : '7 4'}
-                            />
-                            {!isSafe && crossX !== null && Math.abs(crossX) < 10 && (
-                              <>
-                                <circle cx={gx(crossX)} cy={gy(crossY)} r="10" fill="rgba(255,64,129,0.35)" className="lab-pulse-ring" />
-                                <circle cx={gx(crossX)} cy={gy(crossY)} r="4.5" fill="#ff4081" stroke="#fff" strokeWidth="2" />
-                              </>
-                            )}
-                          </g>
-                          <text x="18" y="25" fill="#00e5ff" fontSize="10.5" fontWeight="900">Track A: y = 1.5x - 4</text>
-                          <text x="18" y="41" fill={isSafe ? '#00e676' : '#ff8a65'} fontSize="10.5" fontWeight="900">
-                            {isSafe ? '🛡 SAFE PARALLEL (m = 1.5)' : `⚠ COLLISION ALERT (m = ${hasGuess ? mVal : '?'})`}
-                          </text>
-                        </svg>
-                      );
-                    })()}
+                <div className="formula-panel-card">
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    {currentActivity.options.map((opt, idx) => (
+                      <button
+                        key={opt}
+                        className={`chip-btn ${chalSelected[actIdx] === idx ? 'active' : ''}`}
+                        style={{ padding: '10px 12px', textAlign: 'center', borderRadius: 12 }}
+                        onClick={() => setChalSelected(prev => ({ ...prev, [actIdx]: idx }))}
+                      >
+                        {opt}
+                      </button>
+                    ))}
                   </div>
 
-                  <div className="formula-panel-card">
-                    <div className="formula-row highlight-row">
-                      <span className="formula-label">Target Unknown</span>
-                      <span className="formula-symbolic">{currentActivity.ask}</span>
-                    </div>
-
-                    {currentActivity.type === 'inv_intercept' && (
-                      <div className="formula-row">
-                        <span className="formula-label">Your Path B at x = 3</span>
-                        <span className="formula-value">
-                          {hasGuess ? `y = -3 + (${parsedGuess}) = ${Number((-3 + parsedGuess).toFixed(2))}` : 'Type c below'}
-                        </span>
-                      </div>
-                    )}
-                    {currentActivity.type === 'inv_angle' && (
-                      <div className="formula-row">
-                        <span className="formula-label">Opposite Equation</span>
-                        <span className="formula-value">3x + 15 = 105°</span>
-                      </div>
-                    )}
-                    {currentActivity.type === 'inv_parallel' && (
-                      <div className="formula-row">
-                        <span className="formula-label">Parallel Condition</span>
-                        <span className="formula-value">m₂ must equal m₁ (1.5)</span>
-                      </div>
-                    )}
-
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <input
-                        type="text"
-                        className="interactive-text-input"
-                        placeholder={`Enter ${currentActivity.ask}`}
-                        value={reverseAnswer}
-                        onChange={e => setReverseAnswer(e.target.value)}
-                        onKeyDown={e => e.key === 'Enter' && handleReverseCheck()}
-                        style={{ padding: '10px 14px', flex: 1, minWidth: 130, textAlign: 'center', fontSize: '1rem' }}
-                      />
-                      <button className="btn btn-primary" onClick={handleReverseCheck}>
-                        Check ✨
-                      </button>
-                      <button className="btn btn-secondary" onClick={() => setShowHint(h => !h)} style={{ padding: '10px 14px' }}>
-                        💡 Hint
-                      </button>
-                    </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button className="btn btn-primary" style={{ flex: 1 }} onClick={handleSubmitChallenge}>
+                      Submit Answer ✨
+                    </button>
+                    <button className="btn btn-secondary" onClick={() => setShowHint(h => !h)}>
+                      💡 Hint
+                    </button>
                   </div>
                 </div>
-
-                <HintPanel hint={currentActivity.hint} visible={showHint} />
-                <FeedbackBanner feedback={reverseFeedback} />
               </div>
-            );
-          })()}
+
+              <HintPanel
+                hint={
+                  actIdx === 0
+                    ? "Check which numbers appear in BOTH Set A and Set B."
+                    : actIdx === 1
+                    ? "Read only the numbers inside the gold overlapping center region."
+                    : "First find club members: 30 - 3 = 27. Then subtract 27 from (18 + 15)!"
+                }
+                visible={showHint}
+              />
+              <FeedbackBanner feedback={chalFeedback[actIdx]} />
+            </div>
+          )}
 
           {/* Station Action Footer */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: 12, flexWrap: 'wrap', gap: 10 }}>
@@ -1507,26 +1134,24 @@ export function SimulatePhase({
               ← Previous Activity
             </button>
 
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <button
-                className="btn btn-primary"
-                disabled={station === 3 && actIdx === 2 && !allStationsDone}
-                onClick={() => {
-                  if (actIdx < 2) setActIdx(i => i + 1);
-                  else if (station < 3) { setStation(s => s + 1); setActIdx(0); }
-                  else if (allStationsDone) onNext();
-                }}
-              >
-                <span>
-                  {station === 3 && actIdx === 2
-                    ? (allStationsDone ? 'Enter Practice Phase' : 'Complete All 3 Stations First')
-                    : actIdx === 2
-                    ? `Go to Station ${station + 1}`
-                    : 'Next Activity'}
-                </span>
-                <span>→</span>
-              </button>
-            </div>
+            <button
+              className="btn btn-primary"
+              disabled={station === 3 && actIdx === 2 && !allStationsDone}
+              onClick={() => {
+                if (actIdx < 2) setActIdx(i => i + 1);
+                else if (station < 3) { setStation(s => s + 1); setActIdx(0); }
+                else if (allStationsDone) onNext();
+              }}
+            >
+              <span>
+                {station === 3 && actIdx === 2
+                  ? (allStationsDone ? 'Start Final Assessment' : 'Complete All 3 Stations First')
+                  : actIdx === 2
+                  ? `Go to Station ${station + 1}`
+                  : 'Next Activity'}
+              </span>
+              <span>→</span>
+            </button>
           </div>
         </div>
 
@@ -1540,13 +1165,13 @@ export function SimulatePhase({
             <div>
               <h4 style={{ color: '#ffd54f', margin: 0, fontWeight: 800 }}>
                 {allStationsDone
-                  ? 'All 3 Stations Completed! Practice Unlocked 🎓'
+                  ? 'All 3 Stations Completed! Final Quiz Unlocked 🎓'
                   : `Station ${station} of 3: ${STATIONS[station - 1].name}`}
               </h4>
               <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
                 {allStationsDone
-                  ? 'You earned the Lab Scientist badge! Enter Practice whenever you are ready.'
-                  : `${completedStations.filter(Boolean).length}/3 Stations completed. Complete all 3 labs inside each station to unlock Practice.`}
+                  ? 'Awesome work! Head into the 7-Question Final Assessment whenever you are ready.'
+                  : `${completedStations.filter(Boolean).length}/3 Stations completed. Complete all 3 activities inside each station to unlock Practice.`}
               </p>
             </div>
           </div>
@@ -1557,7 +1182,7 @@ export function SimulatePhase({
             disabled={!allStationsDone}
             style={{ minWidth: 210, opacity: allStationsDone ? 1 : 0.5, cursor: allStationsDone ? 'pointer' : 'not-allowed' }}
           >
-            <span>{allStationsDone ? 'Enter Practice Phase →' : '🔒 Complete All 3 Stations'}</span>
+            <span>{allStationsDone ? 'Start Final Quiz →' : '🔒 Complete All 3 Stations'}</span>
           </button>
         </div>
       </div>

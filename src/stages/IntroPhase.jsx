@@ -1,10 +1,10 @@
 import React from 'react';
 
 const PHASE_CARDS = [
-  { id: 'wonder', emoji: '🤔', title: 'Wonder', subtitle: 'The Drone Crossroads!' },
-  { id: 'story', emoji: '📖', title: 'Story', subtitle: 'Intersection Detectives' },
-  { id: 'simulate', emoji: '🧪', title: 'Simulate', subtitle: '3-Station Crossing Lab' },
-  { id: 'practice', emoji: '🎮', title: 'Practice', subtitle: '100 Random Challenges' },
+  { id: 'wonder', emoji: '🔍', title: 'Wonder', subtitle: 'What is A ∩ B?' },
+  { id: 'story', emoji: '📖', title: 'Story', subtitle: '4 Club Stories' },
+  { id: 'simulate', emoji: '🧪', title: 'Simulate', subtitle: 'Venn & Challenges' },
+  { id: 'practice', emoji: '🎮', title: 'Practice', subtitle: '7-Question Quiz' },
   { id: 'reflect', emoji: '📓', title: 'Reflect', subtitle: 'Badges & Journal' }
 ];
 
@@ -12,20 +12,44 @@ export function IntroModal({ onBegin, onSelectPhase, simulateComplete = false })
   return (
     <div className="intro-screen-layout">
       <div className="grade-badge-pill">
-        <span>✨ Grade 8 Math • Intersection Problem Solving</span>
+        <span>✨ Grade 8 Mathematics • Intersection of Sets (A ∩ B)</span>
       </div>
 
       <h1 className="hero-main-title">
-        IntersectionQuest — The Drone Crossroads Mystery
+        Discover the World of Intersection!
       </h1>
 
       <h2 className="hero-subtitle">
-        Predict, Simulate & Prove with Intersections!
+        The School Activity Club Challenge
       </h2>
 
-      <div className="hero-description-box">
-        <p>
-          Every crossing tells a story — let's solve it! Join Zara and AxisBot to test flight paths with live simulations, explore angle pairs and perpendicular slopes, map Venn intersections, and conquer ten themed challenges. 🧭✨
+      <div className="hero-description-box" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <p style={{ margin: 0 }}>
+          Our school is organizing activity clubs! Some students join <strong>Cricket</strong>, some join <strong>Football</strong>, and a few enjoy <strong>BOTH</strong>.
+        </p>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+          <div style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1.5px solid rgba(56, 189, 248, 0.45)', borderRadius: 14, padding: '10px 14px' }}>
+            <div style={{ fontWeight: 900, color: '#38bdf8', fontSize: '0.92rem', marginBottom: 4 }}>
+              🏏 Set A · Cricket Lovers
+            </div>
+            <div style={{ color: '#e2e8f0', fontWeight: 700, fontSize: '0.9rem' }}>
+              Rahul, Priya, Aman, Sneha
+            </div>
+          </div>
+
+          <div style={{ background: 'rgba(192, 132, 252, 0.12)', border: '1.5px solid rgba(192, 132, 252, 0.45)', borderRadius: 14, padding: '10px 14px' }}>
+            <div style={{ fontWeight: 900, color: '#c084fc', fontSize: '0.92rem', marginBottom: 4 }}>
+              ⚽ Set B · Football Lovers
+            </div>
+            <div style={{ color: '#e2e8f0', fontWeight: 700, fontSize: '0.9rem' }}>
+              Priya, Aman, Riya, Karan
+            </div>
+          </div>
+        </div>
+
+        <p style={{ margin: 0, color: '#ffd54f', fontWeight: 800, fontSize: '1.05rem' }}>
+          Can you find the students who enjoy BOTH activities?
         </p>
       </div>
 
@@ -57,18 +81,18 @@ export function IntroModal({ onBegin, onSelectPhase, simulateComplete = false })
 
       <button className="btn-begin-journey" onClick={onBegin}>
         <span>🚀</span>
-        <span>Begin Your Investigation!</span>
+        <span>Start Learning!</span>
       </button>
 
       <div className="bottom-feature-tags">
         <div className="feature-tag-pill">
-          <span>🎯 100 Random Questions</span>
+          <span>🔮 Interactive Venn Diagrams</span>
         </div>
         <div className="feature-tag-pill">
-          <span>🧪 Live 3-Station Lab</span>
+          <span>🏫 4 School Club Stories</span>
         </div>
         <div className="feature-tag-pill">
-          <span>🏆 8 Badges & XP Streak</span>
+          <span>🏆 Challenge Zone &amp; Quiz</span>
         </div>
       </div>
     </div>
