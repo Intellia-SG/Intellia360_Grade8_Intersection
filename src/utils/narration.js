@@ -1,29 +1,32 @@
 /* =========================================================================
-   NARRATION SCRIPTS — The Great School Fest (Intersection of Sets A ∩ B)
-   Strict 1:1 Parity with On-Screen Story Paragraphs (ElevenLabs Alice Voice)
+   NARRATION SCRIPTS — 1:1 Parity with On-Screen Museum & Phase Paragraphs
+   (ElevenLabs Alice Voice: Xb7hH8MSUJpSbSDYk0k2)
    ========================================================================= */
 import { AUDIO_MAP } from './audioMap.js';
-import { say, ask, cheer, think, celebrate, instruct } from './audio.js';
+import { say, ask, cheer, emphasize, think, celebrate, instruct } from './audio.js';
 
 export function wonderNarration() {
   const txt =
-    "Help Coordinator Meera organize our Annual School Fest! Dance Club A has Riya, Aman, Priya, and Rahul. Music Club B has Aman, Priya, Sneha, and Karan. Can you spot who belongs to both clubs?";
-  return [AUDIO_MAP.wonder_fest || ask(txt)];
+    "The intersection of two sets contains all elements common to both sets. Red Scanner A equals apple, ball, car, flower. Shape Scanner B equals ball, orange, clock, apple. Apple and ball are detected by both scanners, so they belong to A intersect B!";
+  return [AUDIO_MAP.wonder_museum || emphasize(txt)];
 }
 
-const STORY_PARAGRAPHS = [
-  "Welcome, Festival Detective! Our Annual School Fest has three popular clubs: Dance, Music, and Art. Coordinator Meera needs your help: some students signed up for more than one club, and we must avoid scheduling clashes!",
-  "Here are the three festival clubs: Dance Club A, Music Club B, and Art Club C. Tap any club card on the left to inspect its members. Notice any familiar names appearing in more than one list?",
-  "The intersection of two sets contains all the elements that are common to both sets. For Dance A equals Riya, Aman, Priya, Rahul and Music B equals Aman, Priya, Sneha, Karan, only Aman and Priya appear in both lists — so A intersect B equals Aman and Priya!",
-  "Now add Art Club C equals Priya, Sneha, Kabir, Diya! With three overlapping circles, some students join only one club, some share two clubs, and Priya joins all three: A intersect B intersect C equals Priya!",
-  "Solve 4 quick festival detective tasks: drag students into Venn regions, pick common elements, read a Venn diagram, and solve a three-club challenge!",
-  "Hooray! Thanks to your detective skills, Coordinator Meera scheduled Dance, Music, and Art without a single student clash. Every common team member has been found accurately!"
+const MUSEUM_STORY_LINES = [
+  "Welcome, Leo! Something strange has happened in our museum. Our magical sorting machine has stopped working! Don't worry! I will help you solve the mystery. To repair the machine, you must discover which objects belong to two different groups at the same time.",
+  "First, let's switch on the Red Scanner! A set is a well-defined collection of distinct objects. Click all 4 red objects to collect Set A: apple, ball, car, flower!",
+  "Awesome! Now I'm activating the Shape Scanner to group every round treasure into Set B. Select all 4 round objects to form Set B: ball, orange, clock, apple!",
+  "Leo, can you find objects that are both red and round? Let's compare the two groups! The intersection of two sets is the set of elements common to both sets.",
+  "Careful, Detective! Intersection A intersect B takes only objects in both sets. Union A union B takes objects in either set or both!",
+  "Three scanners at once! Red A, Round B, and Small C. Which treasure satisfies all three scanners? A intersect B intersect C holds elements common to all three sets — spot the center gem!",
+  "Look at Odd Gems A equals 1, 3, 5 and Even Gems B equals 2, 4, 6. Can any number be in both sets? Zero overlap means disjoint sets: A intersect B equals the empty set!",
+  "Solve all 5 treasure puzzles inside the Chamber to power up the sorting machine again!",
+  "You did it, Leo! The sorting machine is humming again — intersection means finding common elements between sets!"
 ];
 
-export function getStoryNarration(slideIndex) {
-  const key = `story_fest_${slideIndex + 1}`;
+export function getStoryNarration(chIdx) {
+  const key = `story_museum_${chIdx + 1}`;
   if (AUDIO_MAP[key]) return [AUDIO_MAP[key]];
-  const txt = STORY_PARAGRAPHS[slideIndex];
+  const txt = MUSEUM_STORY_LINES[chIdx];
   return txt ? [say(txt)] : [];
 }
 
