@@ -2,11 +2,16 @@
    AUDIO MAP — Auto-generated mapping of exact text & keys to ElevenLabs MP3s
    ========================================================================= */
 export const audioMap = {
-  "Welcome to the School Activity Club Challenge! Rahul, Priya, Aman, and Sneha love Cricket. Priya, Aman, Riya, and Karan love Football. Can you spot the students who belong to BOTH clubs?": "/assets/audio/wonder_1.mp3",
-  "On School Sports Day, Cricket has Rahul, Priya, Aman, and Sneha, while Football has Priya, Aman, Riya, and Karan. Priya and Aman love both sports, so they belong to the intersection A intersect B!": "/assets/audio/story_1.mp3",
-  "At the school canteen, some students pick Pizza and some pick Burgers. Kabir and Tanya enjoy both, so they sit right inside the overlapping region Pizza intersect Burgers!": "/assets/audio/story_2.mp3",
-  "In the School Library, Storybooks and Comics sit on different shelves. Vivaan and Diya love reading both, making them the common elements in Storybooks intersect Comics!": "/assets/audio/story_3.mp3",
-  "In the Music and Dance Club, Pooja and Sam perform in both groups. Wherever two groups share members, those shared members form the intersection A intersect B!": "/assets/audio/story_4.mp3",
+  "The intersection of two sets contains all elements common to both sets. Red Scanner A equals apple, ball, car, flower. Shape Scanner B equals ball, orange, clock, apple. Apple and ball are detected by both scanners, so they belong to A intersect B!": "/assets/audio/wonder_museum.mp3",
+  "Welcome, Leo! Something strange has happened in our museum. Our magical sorting machine has stopped working! Don't worry! I will help you solve the mystery. To repair the machine, you must discover which objects belong to two different groups at the same time.": "/assets/audio/story_museum_1.mp3",
+  "First, let's switch on the Red Scanner! A set is a well-defined collection of distinct objects. Click all 4 red objects to collect Set A: apple, ball, car, flower!": "/assets/audio/story_museum_2.mp3",
+  "Awesome! Now I'm activating the Shape Scanner to group every round treasure into Set B. Select all 4 round objects to form Set B: ball, orange, clock, apple!": "/assets/audio/story_museum_3.mp3",
+  "Leo, can you find objects that are both red and round? Let's compare the two groups! The intersection of two sets is the set of elements common to both sets.": "/assets/audio/story_museum_4.mp3",
+  "Careful, Detective! Intersection A intersect B takes only objects in both sets. Union A union B takes objects in either set or both!": "/assets/audio/story_museum_5.mp3",
+  "Three scanners at once! Red A, Round B, and Small C. Which treasure satisfies all three scanners? A intersect B intersect C holds elements common to all three sets — spot the center gem!": "/assets/audio/story_museum_6.mp3",
+  "Look at Odd Gems A equals 1, 3, 5 and Even Gems B equals 2, 4, 6. Can any number be in both sets? Zero overlap means disjoint sets: A intersect B equals the empty set!": "/assets/audio/story_museum_7.mp3",
+  "Solve all 5 treasure puzzles inside the Chamber to power up the sorting machine again!": "/assets/audio/story_museum_8.mp3",
+  "You did it, Leo! The sorting machine is humming again — intersection means finding common elements between sets!": "/assets/audio/story_museum_9.mp3",
   "Explore our interactive Venn diagrams in Station 1 to highlight Set A, Set B, and their common region A intersect B!": "/assets/audio/sim_1.mp3",
   "Use the buttons to show Set A, Set B, or A intersect B, and click any student name to see why they belong to the intersection!": "/assets/audio/sim_1_1.mp3",
   "Toggle students between Music and Dance clubs and watch them move live into the exact Venn diagram region!": "/assets/audio/sim_1_2.mp3",
@@ -35,30 +40,55 @@ export const audioMap = {
 };
 
 export const AUDIO_MAP = {
-  "wonder_1": {
-    "text": "Welcome to the School Activity Club Challenge! Rahul, Priya, Aman, and Sneha love Cricket. Priya, Aman, Riya, and Karan love Football. Can you spot the students who belong to BOTH clubs?",
-    "style": "question",
-    "file": "/assets/audio/wonder_1.mp3"
+  "wonder_museum": {
+    "text": "The intersection of two sets contains all elements common to both sets. Red Scanner A equals apple, ball, car, flower. Shape Scanner B equals ball, orange, clock, apple. Apple and ball are detected by both scanners, so they belong to A intersect B!",
+    "style": "emphasis",
+    "file": "/assets/audio/wonder_museum.mp3"
   },
-  "story_1": {
-    "text": "On School Sports Day, Cricket has Rahul, Priya, Aman, and Sneha, while Football has Priya, Aman, Riya, and Karan. Priya and Aman love both sports, so they belong to the intersection A intersect B!",
+  "story_museum_1": {
+    "text": "Welcome, Leo! Something strange has happened in our museum. Our magical sorting machine has stopped working! Don't worry! I will help you solve the mystery. To repair the machine, you must discover which objects belong to two different groups at the same time.",
     "style": "statement",
-    "file": "/assets/audio/story_1.mp3"
+    "file": "/assets/audio/story_museum_1.mp3"
   },
-  "story_2": {
-    "text": "At the school canteen, some students pick Pizza and some pick Burgers. Kabir and Tanya enjoy both, so they sit right inside the overlapping region Pizza intersect Burgers!",
+  "story_museum_2": {
+    "text": "First, let's switch on the Red Scanner! A set is a well-defined collection of distinct objects. Click all 4 red objects to collect Set A: apple, ball, car, flower!",
+    "style": "instruction",
+    "file": "/assets/audio/story_museum_2.mp3"
+  },
+  "story_museum_3": {
+    "text": "Awesome! Now I'm activating the Shape Scanner to group every round treasure into Set B. Select all 4 round objects to form Set B: ball, orange, clock, apple!",
     "style": "encouragement",
-    "file": "/assets/audio/story_2.mp3"
+    "file": "/assets/audio/story_museum_3.mp3"
   },
-  "story_3": {
-    "text": "In the School Library, Storybooks and Comics sit on different shelves. Vivaan and Diya love reading both, making them the common elements in Storybooks intersect Comics!",
+  "story_museum_4": {
+    "text": "Leo, can you find objects that are both red and round? Let's compare the two groups! The intersection of two sets is the set of elements common to both sets.",
+    "style": "emphasis",
+    "file": "/assets/audio/story_museum_4.mp3"
+  },
+  "story_museum_5": {
+    "text": "Careful, Detective! Intersection A intersect B takes only objects in both sets. Union A union B takes objects in either set or both!",
     "style": "statement",
-    "file": "/assets/audio/story_3.mp3"
+    "file": "/assets/audio/story_museum_5.mp3"
   },
-  "story_4": {
-    "text": "In the Music and Dance Club, Pooja and Sam perform in both groups. Wherever two groups share members, those shared members form the intersection A intersect B!",
+  "story_museum_6": {
+    "text": "Three scanners at once! Red A, Round B, and Small C. Which treasure satisfies all three scanners? A intersect B intersect C holds elements common to all three sets — spot the center gem!",
+    "style": "question",
+    "file": "/assets/audio/story_museum_6.mp3"
+  },
+  "story_museum_7": {
+    "text": "Look at Odd Gems A equals 1, 3, 5 and Even Gems B equals 2, 4, 6. Can any number be in both sets? Zero overlap means disjoint sets: A intersect B equals the empty set!",
+    "style": "statement",
+    "file": "/assets/audio/story_museum_7.mp3"
+  },
+  "story_museum_8": {
+    "text": "Solve all 5 treasure puzzles inside the Chamber to power up the sorting machine again!",
+    "style": "instruction",
+    "file": "/assets/audio/story_museum_8.mp3"
+  },
+  "story_museum_9": {
+    "text": "You did it, Leo! The sorting machine is humming again — intersection means finding common elements between sets!",
     "style": "celebration",
-    "file": "/assets/audio/story_4.mp3"
+    "file": "/assets/audio/story_museum_9.mp3"
   },
   "sim_1": {
     "text": "Explore our interactive Venn diagrams in Station 1 to highlight Set A, Set B, and their common region A intersect B!",
