@@ -33,6 +33,11 @@ const STYLE_VOICE_SETTINGS = {
 
 export const phrases = [
   {
+    key: "intro_fest",
+    text: "Hey Detective! Help Coordinator Meera find common club members in Dance, Music, and Art!",
+    style: "encouragement"
+  },
+  {
     key: "wonder_fest",
     text: "Help Coordinator Meera organize our Annual School Fest! Dance Club A has Riya, Aman, Priya, and Rahul. Music Club B has Aman, Priya, Sneha, and Karan. Can you spot who belongs to both clubs?",
     style: "question"

@@ -1,108 +1,149 @@
 import React from 'react';
+import { RoboMascot } from '../components/Mascot.jsx';
+import { narrate } from '../utils/audio.js';
+import { introNarration } from '../utils/narration.js';
 
-const PHASE_CARDS = [
-  { id: 'wonder', emoji: '🔍', title: 'Wonder', subtitle: 'Fest Mystery' },
-  { id: 'story', emoji: '📖', title: 'Story', subtitle: 'Great School Fest' },
-  { id: 'simulate', emoji: '🧪', title: 'Simulate', subtitle: 'Venn & Challenges' },
-  { id: 'practice', emoji: '🎮', title: 'Practice', subtitle: '100 Random Challenges' },
-  { id: 'reflect', emoji: '📓', title: 'Reflect', subtitle: 'Badges & Journal' }
+const JOURNEY_ITEMS = [
+  { id: 'wonder', emoji: '🔍', title: 'Wonder', subtitle: 'Fest Mystery', color: '#a855f7' },
+  { id: 'story', emoji: '📖', title: 'Story', subtitle: 'Great School Fest', color: '#f59e0b' },
+  { id: 'simulate', emoji: '🧪', title: 'Simulate', subtitle: 'Interactive Venn', color: '#00e5ff' },
+  { id: 'practice', emoji: '🎮', title: 'Practice', subtitle: '10 Game Worlds', color: '#22c55e' },
+  { id: 'reflect', emoji: '📓', title: 'Reflect', subtitle: 'Quiz & Awards', color: '#818cf8' }
 ];
 
-export function IntroModal({ onBegin, onSelectPhase, simulateComplete = false }) {
+export function IntroModal({
+  onBegin,
+  onSelectPhase,
+  onReset,
+  muted = false,
+  xp = 0,
+  phaseComplete = {},
+  simulateComplete = false
+}) {
+  const trackedKeys = ['wonder', 'story', 'simulate', 'practice', 'reflect'];
+  const completedCount = trackedKeys.filter(k => !!phaseComplete[k]).length;
+  const hasProgress = completedCount > 0 || xp > 0;
+  const nextPhase = trackedKeys.find(k => !phaseComplete[k]) || 'wonder';
+  const resumeTarget = nextPhase === 'practice' && !simulateComplete ? 'simulate' : nextPhase;
+
+  const renderNode = (card) => {
+    const isLocked = card.id === 'practice' && !simulateComplete;
+    const isDone = !!phaseComplete[card.id];
+    return (
+      <div
+        key={card.id}
+        className={`home-journey-node ${isDone ? 'is-done' : ''} ${isLocked ? 'is-locked' : ''}`}
+        style={{ '--node-color': card.color }}
+        title={isLocked ? 'Complete all 3 Simulation stations first!' : `Open ${card.title}`}
+        onClick={() => {
+          if (isLocked) return;
+          if (onSelectPhase) onSelectPhase(card.id);
+          else onBegin();
+        }}
+      >
+        <div className="home-journey-circle">
+          {isLocked ? '🔒' : isDone ? '✅' : card.emoji}
+        </div>
+        <span className="home-journey-title">{card.title}</span>
+        <span className="home-journey-sub">{card.subtitle}</span>
+      </div>
+    );
+  };
+
   return (
     <div className="intro-screen-layout">
-      <div className="grade-badge-pill">
-        <span>✨ Grade 8 Mathematics • Intersection of Sets (A ∩ B)</span>
+      <div className="home-hero-badge">
+        <span>✨ Grade 8 Math • Intersection of Sets (A ∩ B)</span>
       </div>
 
-      <h1 className="hero-main-title">
-        The Great School Fest — Find the Common Team!
+      <h1 className="home-title-split">
+        The Great School Fest{' '}
+        <span className="home-title-accent">Intersection Lab</span>
       </h1>
 
-      <h2 className="hero-subtitle">
-        Become a Festival Detective &amp; Master Set Intersection
-      </h2>
+      <RoboMascot mood="curious" size="medium" />
 
-      <div className="hero-description-box" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <p style={{ margin: 0 }}>
-          Help Coordinator Meera organize our Annual School Fest! Students joined three exciting clubs — and some joined <strong>more than one</strong>:
-        </p>
+      <div className="home-speech-pill">
+        <span>
+          "Hey Detective! Help Coordinator Meera find common club members in Dance (A), Music (B), and Art (C)!"
+        </span>
+        <button
+          type="button"
+          className="home-speech-audio-btn"
+          disabled={muted}
+          onClick={() => !muted && narrate(introNarration(), true)}
+          title="Listen to Intro"
+          aria-label="Listen to Intro"
+        >
+          🔊
+        </button>
+      </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10 }}>
-          <div style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1.5px solid rgba(56, 189, 248, 0.45)', borderRadius: 14, padding: '10px 12px' }}>
-            <div style={{ fontWeight: 900, color: '#38bdf8', fontSize: '0.9rem', marginBottom: 4 }}>
-              💃 Dance Club (Set A)
-            </div>
-            <div style={{ color: '#e2e8f0', fontWeight: 700, fontSize: '0.86rem' }}>
-              Riya, Aman, Priya, Rahul
-            </div>
-          </div>
+      <p className="home-subtitle-lead">
+        Explore overlapping club sets (<strong style={{ color: '#00e5ff' }}>A ∩ B</strong>), solve the three-club festival mystery (<strong style={{ color: '#34d399' }}>A ∩ B ∩ C</strong>), and master 10 interactive challenges!
+      </p>
 
-          <div style={{ background: 'rgba(192, 132, 252, 0.12)', border: '1.5px solid rgba(192, 132, 252, 0.45)', borderRadius: 14, padding: '10px 12px' }}>
-            <div style={{ fontWeight: 900, color: '#c084fc', fontSize: '0.9rem', marginBottom: 4 }}>
-              🎵 Music Club (Set B)
-            </div>
-            <div style={{ color: '#e2e8f0', fontWeight: 700, fontSize: '0.86rem' }}>
-              Aman, Priya, Sneha, Karan
-            </div>
-          </div>
+      {/* YOUR LEARNING JOURNEY */}
+      <div className="home-journey-card">
+        <div className="home-journey-heading">YOUR LEARNING JOURNEY</div>
 
-          <div style={{ background: 'rgba(52, 211, 153, 0.12)', border: '1.5px solid rgba(52, 211, 153, 0.45)', borderRadius: 14, padding: '10px 12px' }}>
-            <div style={{ fontWeight: 900, color: '#34d399', fontSize: '0.9rem', marginBottom: 4 }}>
-              🎨 Art Club (Set C)
-            </div>
-            <div style={{ color: '#e2e8f0', fontWeight: 700, fontSize: '0.86rem' }}>
-              Priya, Sneha, Kabir, Diya
-            </div>
-          </div>
+        <div className="home-journey-row" style={{ marginBottom: 14 }}>
+          {renderNode(JOURNEY_ITEMS[0])}
+          <span className="home-journey-arrow">→</span>
+          {renderNode(JOURNEY_ITEMS[1])}
+          <span className="home-journey-arrow">→</span>
+          {renderNode(JOURNEY_ITEMS[2])}
         </div>
 
-        <p style={{ margin: 0, color: '#ffd54f', fontWeight: 800, fontSize: '1.05rem' }}>
-          Can you find the students who belong to more than one club?
-        </p>
+        <div className="home-journey-row">
+          {renderNode(JOURNEY_ITEMS[3])}
+          <span className="home-journey-arrow">→</span>
+          {renderNode(JOURNEY_ITEMS[4])}
+        </div>
       </div>
 
-      <div className="phase-cards-row">
-        {PHASE_CARDS.map(card => {
-          const isLocked = card.id === 'practice' && !simulateComplete;
-          return (
-            <div
-              key={card.id}
-              className="home-phase-card"
-              style={{
-                opacity: isLocked ? 0.65 : 1,
-                cursor: isLocked ? 'not-allowed' : 'pointer'
-              }}
-              title={isLocked ? 'Complete all 3 Simulation stations first!' : `Open ${card.title}`}
-              onClick={() => {
-                if (isLocked) return;
-                if (onSelectPhase) onSelectPhase(card.id);
-                else onBegin();
-              }}
-            >
-              <div className="phase-card-emoji">{isLocked ? '🔒' : card.emoji}</div>
-              <h3 className="phase-card-title">{card.title}</h3>
-              <span className="phase-card-subtitle">{card.subtitle}</span>
-            </div>
-          );
-        })}
-      </div>
-
-      <button className="btn-begin-journey" onClick={onBegin}>
+      <button
+        className="btn-gold-cta"
+        onClick={() => (hasProgress && onSelectPhase ? onSelectPhase(resumeTarget) : onBegin())}
+      >
         <span>🚀</span>
-        <span>Start Learning!</span>
+        <span>{hasProgress ? 'Continue Learning!' : 'Begin Your Journey!'}</span>
       </button>
 
-      <div className="bottom-feature-tags">
-        <div className="feature-tag-pill">
-          <span>🏫 6-Scene Detective Story</span>
+      {/* 3 Topic Feature Cards */}
+      <div className="home-feature-grid">
+        <div className="home-feature-card">
+          <span style={{ fontSize: '1.35rem' }}>🔮</span>
+          <strong style={{ fontSize: '0.88rem', color: '#ffffff' }}>A ∩ B Overlap</strong>
+          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Find common club teams</span>
         </div>
-        <div className="feature-tag-pill">
-          <span>🔮 2 &amp; 3-Circle Venn Diagrams</span>
+        <div className="home-feature-card">
+          <span style={{ fontSize: '1.35rem' }}>🎯</span>
+          <strong style={{ fontSize: '0.88rem', color: '#ffffff' }}>2 &amp; 3-Set Venns</strong>
+          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Drag, sort &amp; discover</span>
         </div>
-        <div className="feature-tag-pill">
-          <span>🏆 10 Game Worlds · 30 Stars</span>
+        <div className="home-feature-card">
+          <span style={{ fontSize: '1.35rem' }}>🏆</span>
+          <strong style={{ fontSize: '0.88rem', color: '#ffffff' }}>10 Game Worlds</strong>
+          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>XP, stars &amp; badges</span>
         </div>
+      </div>
+
+      {/* Bottom Progress & Reset Strip */}
+      <div className="home-progress-strip">
+        <span className="home-mini-pill">☑ Progress: {completedCount} / 5 Phases</span>
+        <span className="home-mini-pill" style={{ color: '#ffd54f' }}>⚡ {xp} XP Earned</span>
+        {onReset && (
+          <button
+            type="button"
+            className="home-mini-pill"
+            onClick={onReset}
+            style={{ cursor: 'pointer', color: '#e2e8f0' }}
+            title="Reset all lesson progress"
+          >
+            ↻ Start Fresh
+          </button>
+        )}
       </div>
     </div>
   );
