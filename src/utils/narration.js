@@ -5,12 +5,6 @@
 import { AUDIO_MAP } from './audioMap.js';
 import { say, ask, cheer, think, celebrate, instruct } from './audio.js';
 
-export function introNarration() {
-  const txt =
-    "Hey Detective! Help Coordinator Meera find common club members in Dance, Music, and Art!";
-  return [AUDIO_MAP.intro_fest || say(txt)];
-}
-
 export function wonderNarration() {
   const txt =
     "Help Coordinator Meera organize our Annual School Fest! Dance Club A has Riya, Aman, Priya, and Rahul. Music Club B has Aman, Priya, Sneha, and Karan. Can you spot who belongs to both clubs?";

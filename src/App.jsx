@@ -205,12 +205,8 @@ export function App() {
       <main className={`main-stage ${state.phase === 'intro' ? 'intro-stage' : ''}`}>
         {state.phase === 'intro' && (
           <IntroModal
-            muted={state.muted}
-            xp={state.xp}
-            phaseComplete={state.phaseComplete}
             simulateComplete={state.phaseComplete.simulate}
             onBegin={() => dispatch({ type: 'SET_PHASE', payload: 'wonder' })}
-            onReset={handleHome}
             onSelectPhase={(target) => {
               stopNarration();
               dispatch({ type: 'SET_PHASE', payload: target });
