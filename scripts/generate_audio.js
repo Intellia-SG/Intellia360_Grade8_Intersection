@@ -33,39 +33,39 @@ const STYLE_VOICE_SETTINGS = {
 
 export const phrases = [
   {
-    key: "wonder_1",
-    text: "Welcome to the School Activity Club Challenge! Rahul, Priya, Aman, and Sneha love Cricket. Priya, Aman, Riya, and Karan love Football. Can you spot the students who belong to BOTH clubs?",
+    key: "wonder_fest",
+    text: "Help Coordinator Meera organize our Annual School Fest! Dance Club A has Riya, Aman, Priya, and Rahul. Music Club B has Aman, Priya, Sneha, and Karan. Can you spot who belongs to both clubs?",
     style: "question"
   },
   {
-    key: "story_1",
-    text: "On School Sports Day, Cricket has Rahul, Priya, Aman, and Sneha, while Football has Priya, Aman, Riya, and Karan. Priya and Aman love both sports, so they belong to the intersection A intersect B!",
+    key: "story_fest_1",
+    text: "Welcome, Festival Detective! Our Annual School Fest has three popular clubs: Dance, Music, and Art. Coordinator Meera needs your help: some students signed up for more than one club, and we must avoid scheduling clashes!",
     style: "statement"
   },
   {
-    key: "story_2",
-    text: "At the school canteen, some students pick Pizza and some pick Burgers. Kabir and Tanya enjoy both, so they sit right inside the overlapping region Pizza intersect Burgers!",
+    key: "story_fest_2",
+    text: "Here are the three festival clubs: Dance Club A, Music Club B, and Art Club C. Tap any club card on the left to inspect its members. Notice any familiar names appearing in more than one list?",
     style: "encouragement"
   },
   {
-    key: "story_3",
-    text: "In the School Library, Storybooks and Comics sit on different shelves. Vivaan and Diya love reading both, making them the common elements in Storybooks intersect Comics!",
-    style: "statement"
-  },
-  {
-    key: "story_4",
-    text: "In the Music and Dance Club, Pooja and Sam perform in both groups. Wherever two groups share members, those shared members form the intersection A intersect B!",
-    style: "celebration"
-  },
-  {
-    key: "story_5",
-    text: "When we draw Set A and Set B as overlapping circles, common elements sit in the middle overlap A intersect B, while single-club members stay outside!",
+    key: "story_fest_3",
+    text: "The intersection of two sets contains all the elements that are common to both sets. For Dance A equals Riya, Aman, Priya, Rahul and Music B equals Aman, Priya, Sneha, Karan, only Aman and Priya appear in both lists — so A intersect B equals Aman and Priya!",
     style: "emphasis"
   },
   {
-    key: "story_6",
-    text: "If two sets share zero elements, they are disjoint and their intersection is the empty set. If every item of A is inside B, then A intersect B equals A!",
+    key: "story_fest_4",
+    text: "Now add Art Club C equals Priya, Sneha, Kabir, Diya! With three overlapping circles, some students join only one club, some share two clubs, and Priya joins all three: A intersect B intersect C equals Priya!",
     style: "statement"
+  },
+  {
+    key: "story_fest_5",
+    text: "Solve 4 quick festival detective tasks: drag students into Venn regions, pick common elements, read a Venn diagram, and solve a three-club challenge!",
+    style: "instruction"
+  },
+  {
+    key: "story_fest_6",
+    text: "Hooray! Thanks to your detective skills, Coordinator Meera scheduled Dance, Music, and Art without a single student clash. Every common team member has been found accurately!",
+    style: "celebration"
   },
   {
     key: "sim_1",
